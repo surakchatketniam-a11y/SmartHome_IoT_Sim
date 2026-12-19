@@ -1332,13 +1332,18 @@ function renderWorkbenchSvg(lesson, wires, sim, ui) {
         if (c.kind === 'smart_relay') subText = ui.appSwitchOn ? 'APP: ON (เปิด)' : 'APP: OFF (ปิด)';
         if (c.kind === 'timer') subText = sim.coils && sim.coils.T1 ? (ui.timerDone ? 'TIME UP (ON)' : 'COUNTING...') : 'STANDBY';
 
+        var isBottomRow = c.y >= 200;
+        var titleY = isBottomRow ? (c.y + 68) : (c.y + 26);
+        var subY = isBottomRow ? (c.y + 84) : (c.y + 43);
+        var pillY = isBottomRow ? (c.y + 92) : (c.y + 52);
+
         parts.push('<rect x="' + c.x + '" y="' + c.y + '" width="' + c.w + '" height="' + c.h + '" rx="9" class="' + cls + '"/>');
-        parts.push('<text x="' + (c.x + c.w / 2) + '" y="' + (c.y + 30) + '" text-anchor="middle" class="wb-comp-title">' + escapeHtml(c.label) + '</text>');
-        parts.push('<text x="' + (c.x + c.w / 2) + '" y="' + (c.y + 48) + '" text-anchor="middle" class="wb-comp-sub">' + escapeHtml(subText) + '</text>');
+        parts.push('<text x="' + (c.x + c.w / 2) + '" y="' + titleY + '" text-anchor="middle" class="wb-comp-title">' + escapeHtml(c.label) + '</text>');
+        parts.push('<text x="' + (c.x + c.w / 2) + '" y="' + subY + '" text-anchor="middle" class="wb-comp-sub">' + escapeHtml(subText) + '</text>');
         // AC / DC pill badge
         var badge = isDC ? 'DC 5V' : (isMixed ? 'DC ↔ AC' : 'AC 220V');
-        parts.push('<rect x="' + (c.x + c.w / 2 - 28) + '" y="' + (c.y + 58) + '" width="56" height="18" rx="9" class="wb-domain-pill' + (isDC ? ' is-dc' : '') + '"/>');
-        parts.push('<text x="' + (c.x + c.w / 2) + '" y="' + (c.y + 70.5) + '" text-anchor="middle" class="wb-domain-text">' + badge + '</text>');
+        parts.push('<rect x="' + (c.x + c.w / 2 - 28) + '" y="' + pillY + '" width="56" height="18" rx="9" class="wb-domain-pill' + (isDC ? ' is-dc' : '') + '"/>');
+        parts.push('<text x="' + (c.x + c.w / 2) + '" y="' + (pillY + 12.5) + '" text-anchor="middle" class="wb-domain-text">' + badge + '</text>');
     });
 
     // Wires
