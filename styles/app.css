@@ -227,6 +227,15 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); }
 .fp-danger-banner { fill: rgba(153, 27, 27, 0.94); stroke: #f87171; stroke-width: 2; }
 .fp-danger-text { fill: #ffffff; font-size: 16px; font-weight: 800; }
 
+/* Architectural Single-Story House Floor Plan */
+.fp-ground-bg { fill: #1e293b; }
+[data-theme="light"] .fp-ground-bg { fill: #f1f5f9; }
+.fp-stepstone { fill: #e2e0d8; stroke: #858278; stroke-width: 1; }
+.fp-arch-label { fill: #1e293b; font-size: 12px; font-weight: 800; paint-order: stroke; stroke: rgba(255, 255, 255, 0.85); stroke-width: 3px; stroke-linejoin: round; }
+.fp-arch-label-sm { fill: #1e293b; font-size: 10.5px; font-weight: 700; paint-order: stroke; stroke: rgba(255, 255, 255, 0.82); stroke-width: 2.6px; stroke-linejoin: round; }
+.fp-arch-label-garden { fill: #14532d; font-size: 12px; font-weight: 800; paint-order: stroke; stroke: rgba(255, 255, 255, 0.82); stroke-width: 3px; stroke-linejoin: round; }
+.fp-badge-box.is-water { fill: rgba(3, 105, 161, 0.92); stroke: #7dd3fc; }
+
 /* Phase 2 Floor Plan Elements: Fan, Security/Alarm, Garden Sprinkler */
 .fp-fan-ring { fill: rgba(15, 23, 42, 0.55); stroke: #64748b; stroke-width: 1.5; }
 .fp-fan-wrap.is-on .fp-fan-ring { stroke: var(--cyan); stroke-width: 2; }
