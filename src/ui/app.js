@@ -19,6 +19,9 @@ var appState = {
     selectedTerminal: null,
     selectedWireIndex: null,
     guideLessonId: null,
+    bomOpen: false,
+    bomScope: 'current',
+    troubleshoot: null,
     wiringNotice: null,
     gradeResult: null,
     hintStep: 0,
@@ -110,6 +113,7 @@ function switchLesson(id) {
     appState.view = 'lab';
     appState.selectedTerminal = null;
     appState.selectedWireIndex = null;
+    appState.troubleshoot = null;
     appState.wiringNotice = null;
     appState.gradeResult = null;
     appState.hintStep = 0;
@@ -159,6 +163,91 @@ function renderGuideModal() {
     '</div>';
 }
 
+function getActiveBomItems() {
+    if (appState.bomScope === 'all') return getTotalBom(LESSONS);
+    return getLessonBom(currentLesson());
+}
+
+function renderBomModal() {
+    if (!appState.bomOpen) return '';
+    var items = getActiveBomItems();
+    var total = calcBomTotal(items);
+    var titleText = appState.bomScope === 'all'
+        ? 'รวมอุปกรณ์ทุกบทเรียน (01–08)'
+        : 'บทที่ ' + escapeHtml(currentLesson().number) + ': ' + escapeHtml(currentLesson().shortTitle);
+    var rows = items.map(function (it) {
+        var sub = (Number(it.estPrice) || 0) * (Number(it.qty) || 0);
+        return '<tr>' +
+            '<td><strong>' + escapeHtml(it.name) + '</strong><span class="bom-note">' + escapeHtml(it.note) + '</span></td>' +
+            '<td>' + escapeHtml(it.spec) + '</td>' +
+            '<td><span class="pill">' + escapeHtml(it.domain) + '</span></td>' +
+            '<td class="mono num-col">' + it.qty + '</td>' +
+            '<td class="mono num-col">' + (sub > 0 ? sub.toLocaleString() : '—') + '</td>' +
+        '</tr>';
+    }).join('');
+    return '<div class="modal-backdrop" data-close-bom="1" role="dialog" aria-modal="true">' +
+        '<div class="modal-box modal-wide">' +
+            '<div class="modal-head">' +
+                '<div><span class="pill level">BOM CART</span><h3>รายการอุปกรณ์ที่ใช้จริง — ' + titleText + '</h3></div>' +
+                '<button type="button" class="close-btn" data-close-bom="1" aria-label="ปิด">×</button>' +
+            '</div>' +
+            '<div class="modal-body">' +
+                '<div class="bom-toolbar">' +
+                    '<div class="seg-row bom-seg">' +
+                        '<button type="button" class="seg-btn" data-bom-scope="current" aria-pressed="' + (appState.bomScope === 'current') + '">เฉพาะบทเรียนนี้</button>' +
+                        '<button type="button" class="seg-btn" data-bom-scope="all" aria-pressed="' + (appState.bomScope === 'all') + '">รวมทุกบท (01–08)</button>' +
+                    '</div>' +
+                    '<div class="bom-total-chip">งบประมาณรวมโดยประมาณ: <strong class="mono">' + total.toLocaleString() + ' บาท</strong></div>' +
+                '</div>' +
+                '<div class="bom-table-wrap"><table class="bom-table">' +
+                    '<thead><tr><th>อุปกรณ์</th><th>สเปก</th><th>ฝั่งไฟ</th><th class="num-col">จำนวน</th><th class="num-col">ราคา (บาท)</th></tr></thead>' +
+                    '<tbody>' + rows + '</tbody>' +
+                '</table></div>' +
+            '</div>' +
+            '<div class="modal-foot">' +
+                '<button type="button" class="btn-secondary" data-bom-copy="1">คัดลอกรายการ</button>' +
+                '<button type="button" class="btn-secondary" data-bom-csv="1">ดาวน์โหลด CSV</button>' +
+                '<button type="button" class="btn-primary" data-close-bom="1">ปิดหน้าต่าง</button>' +
+            '</div>' +
+        '</div>' +
+    '</div>';
+}
+
+function renderTroubleshootPanel(lesson) {
+    if (!appState.troubleshoot) return '';
+    var sc = getTroubleshootScenarioByLesson(lesson.id);
+    if (!sc) return '';
+    var ts = appState.troubleshoot;
+    var choicesHtml = sc.choices.map(function (ch, idx) {
+        var isSel = ts.selectedChoice === idx;
+        var cls = 'ts-choice' + (isSel ? ' is-selected' : '');
+        if (ts.checked) {
+            if (idx === sc.correctIndex) cls += ' is-correct';
+            else if (isSel) cls += ' is-wrong';
+        }
+        return '<button type="button" class="' + cls + '" data-ts-choice="' + idx + '">' +
+            '<span class="mono ts-idx">' + (idx + 1) + '</span><span>' + escapeHtml(ch) + '</span>' +
+        '</button>';
+    }).join('');
+    var feedback = '';
+    if (ts.checked) {
+        feedback = '<div class="ts-feedback ' + (ts.isCorrect ? 'is-pass' : 'is-fail') + '">' +
+            '<strong>' + (ts.isCorrect ? '✓ วินิจฉัยถูกต้อง!' : '✗ ยังไม่ตรง — คำตอบที่ถูกต้องคือข้อ ' + (sc.correctIndex + 1)) + '</strong>' +
+            '<p>' + escapeHtml(sc.explanation) + '</p>' +
+        '</div>';
+    }
+    return '<div class="ts-panel">' +
+        '<div class="ts-head"><div><span class="pill ts-pill">โหมดฝึกซ่อมบำรุง</span><h4>' + escapeHtml(sc.title) + '</h4></div>' +
+        '<button type="button" class="btn-secondary" data-ts-toggle="1">ออกจากโหมดฝึกซ่อม</button></div>' +
+        '<p class="ts-symptom"><strong>อาการเสีย:</strong> ' + escapeHtml(sc.symptom) + '</p>' +
+        '<div class="ts-choices">' + choicesHtml + '</div>' +
+        '<div class="ts-actions">' +
+            '<button type="button" class="btn-primary" data-ts-check="1"' + (ts.selectedChoice === null ? ' disabled' : '') + '>ตรวจคำตอบการวินิจฉัย</button>' +
+        '</div>' +
+        feedback +
+    '</div>';
+}
+
 function renderHomeHtml() {
     var passedCount = LESSONS.filter(function (l) { return appState.passedLessons[l.id]; }).length;
     var pct = Math.round((passedCount / LESSONS.length) * 100);
@@ -193,7 +282,10 @@ function renderHomeHtml() {
                 '<p class="subtitle">ไล่ระดับจาก Smart Relay 220VAC (Sonoff/Tuya + Timer + Temp + Magnetic + Selector) สู่ Arduino Uno และ ESP32</p>' +
             '</div>' +
             '<div class="hero-side">' +
-                '<button type="button" class="btn-secondary" data-toggle-theme="1">' + (appState.theme === 'dark' ? 'โหมดสว่าง (Light)' : 'โหมดมืด (Dark)') + '</button>' +
+                '<div class="hero-btns">' +
+                    '<button type="button" class="btn-secondary" data-open-bom="all">รายการอุปกรณ์ (BOM)</button>' +
+                    '<button type="button" class="btn-secondary" data-toggle-theme="1">' + (appState.theme === 'dark' ? 'โหมดสว่าง (Light)' : 'โหมดมืด (Dark)') + '</button>' +
+                '</div>' +
                 '<div class="progress-box">' +
                     '<div class="progress-head"><span>ความก้าวหน้า</span><strong class="mono">' + passedCount + ' / ' + LESSONS.length + ' (' + pct + '%)</strong></div>' +
                     '<progress max="100" value="' + pct + '"></progress>' +
@@ -334,6 +426,7 @@ function renderLabHtml() {
                 '<select class="lesson-select" data-lesson-select="1">' + selectOpts + '</select>' +
                 '<button type="button" class="btn-secondary" data-open-lesson="' + escapeHtml(next ? next.id : '') + '"' + (!next ? ' disabled' : '') + '>→</button>' +
                 '<button type="button" class="btn-secondary" data-open-guide="' + escapeHtml(lesson.id) + '">ความรู้พื้นฐาน</button>' +
+                '<button type="button" class="btn-secondary" data-open-bom="current">BOM</button>' +
                 '<button type="button" class="btn-secondary" data-toggle-theme="1">' + (appState.theme === 'dark' ? 'สว่าง' : 'มืด') + '</button>' +
             '</div>' +
         '</div>' +
@@ -362,12 +455,14 @@ function renderLabHtml() {
                     '<div class="wire-actions">' +
                         (appState.selectedWireIndex !== null ? '<button type="button" class="btn-danger" data-action="delete-wire">ลบสายที่เลือก</button>' : '') +
                         '<button type="button" class="btn-primary" data-action="grade">ตรวจวงจรอัตโนมัติ</button>' +
+                        '<button type="button" class="btn-secondary' + (appState.troubleshoot ? ' is-ts-active' : '') + '" data-ts-toggle="1">' + (appState.troubleshoot ? 'ปิดโหมดซ่อม' : 'โหมดฝึกซ่อม') + '</button>' +
                         '<button type="button" class="btn-secondary" data-action="hint">คำใบ้ (' + appState.hintStep + '/' + lesson.hints.length + ')</button>' +
                         '<button type="button" class="btn-secondary" data-action="autowire">เฉลยสาย</button>' +
                         '<button type="button" class="btn-secondary" data-action="clear">ล้างสาย</button>' +
                     '</div>' +
                 '</div>' +
                 noticeHtml +
+                renderTroubleshootPanel(lesson) +
                 '<div class="wb-wrap">' + renderWorkbenchSvg(lesson, wires, sim, appState) + '</div>' +
                 '<div class="legend-row">' +
                     '<span><i class="sw sw-ac-live"></i>AC 220V (L)</span>' +
@@ -385,7 +480,7 @@ function renderLabHtml() {
 
 function renderAppHtml() {
     var inner = appState.view === 'home' ? renderHomeHtml() : renderLabHtml();
-    return '<div class="shell" data-theme="' + escapeHtml(appState.theme) + '">' + inner + renderGuideModal() + '</div>';
+    return '<div class="shell" data-theme="' + escapeHtml(appState.theme) + '">' + inner + renderGuideModal() + renderBomModal() + '</div>';
 }
 
 function renderApp() {
@@ -478,6 +573,108 @@ function onClick(ev) {
 
     if (target.matches('[data-close-guide]') || target.closest('.close-btn[data-close-guide]') || target.closest('.modal-foot [data-close-guide]')) {
         appState.guideLessonId = null;
+        renderApp();
+        return;
+    }
+
+    var bomBtn = target.closest('[data-open-bom]');
+    if (bomBtn) {
+        appState.bomScope = bomBtn.getAttribute('data-open-bom') === 'all' ? 'all' : 'current';
+        appState.bomOpen = true;
+        renderApp();
+        return;
+    }
+
+    if (target.matches('[data-close-bom]') || target.closest('.close-btn[data-close-bom]') || target.closest('.modal-foot [data-close-bom]')) {
+        appState.bomOpen = false;
+        renderApp();
+        return;
+    }
+
+    var bomScopeBtn = target.closest('[data-bom-scope]');
+    if (bomScopeBtn) {
+        appState.bomScope = bomScopeBtn.getAttribute('data-bom-scope') === 'all' ? 'all' : 'current';
+        renderApp();
+        return;
+    }
+
+    if (target.closest('[data-bom-copy]')) {
+        var bItems = getActiveBomItems();
+        var text = bItems.map(function (it) {
+            return '- ' + it.name + ' (' + it.spec + ') x' + it.qty + ' [' + it.domain + '] ~' + ((Number(it.estPrice) || 0) * it.qty) + ' บาท';
+        }).join('\n') + '\nรวมประมาณการ: ' + calcBomTotal(bItems) + ' บาท';
+        if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(function () {});
+        }
+        appState.wiringNotice = { type: 'info', text: 'คัดลอกรายการอุปกรณ์ (BOM) เรียบร้อยแล้ว' };
+        appState.bomOpen = false;
+        renderApp();
+        return;
+    }
+
+    if (target.closest('[data-bom-csv]')) {
+        if (typeof document !== 'undefined' && typeof Blob !== 'undefined' && typeof URL !== 'undefined') {
+            var csv = '\uFEFF' + formatBomCsv(getActiveBomItems());
+            var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            var url = URL.createObjectURL(blob);
+            var link = document.createElement('a');
+            link.href = url;
+            link.download = 'SmartHome_IoT_BOM_' + (appState.bomScope === 'all' ? 'all' : currentLesson().number) + '.csv';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+        return;
+    }
+
+    if (target.closest('[data-ts-toggle]')) {
+        var curL = currentLesson();
+        if (appState.troubleshoot) {
+            setCurrentWires(appState.troubleshoot.savedWires || []);
+            appState.troubleshoot = null;
+            appState.powerOn = false;
+            appState.coils = {};
+            appState.wiringNotice = null;
+        } else {
+            var sc = getTroubleshootScenarioByLesson(curL.id);
+            if (sc) {
+                var saved = currentWires().map(function (w) { return Object.assign({}, w); });
+                setCurrentWires(buildFaultWires(curL, sc));
+                var ti = sc.testInputs || {};
+                appState.powerOn = true;
+                if (ti.appSwitchOn != null) appState.appSwitchOn = Boolean(ti.appSwitchOn);
+                if (ti.selectorMode != null) appState.selectorMode = ti.selectorMode;
+                if (ti.timerDone != null) appState.timerDone = Boolean(ti.timerDone);
+                if (ti.temperature != null) appState.temperature = Number(ti.temperature);
+                if (ti.lux != null) appState.lux = Number(ti.lux);
+                if (ti.doorOpen != null) appState.doorOpen = Boolean(ti.doorOpen);
+                if (ti.gasPpm != null) appState.gasPpm = Number(ti.gasPpm);
+                if (ti.soilMoisture != null) appState.soilMoisture = Number(ti.soilMoisture);
+                if (ti.motionDetected != null) appState.motionDetected = Boolean(ti.motionDetected);
+                appState.coils = {};
+                appState.gradeResult = null;
+                appState.troubleshoot = { scenarioId: sc.id, savedWires: saved, selectedChoice: null, checked: false, isCorrect: false };
+            }
+        }
+        renderApp();
+        return;
+    }
+
+    var tsChoiceBtn = target.closest('[data-ts-choice]');
+    if (tsChoiceBtn && appState.troubleshoot) {
+        appState.troubleshoot.selectedChoice = Number(tsChoiceBtn.getAttribute('data-ts-choice'));
+        appState.troubleshoot.checked = false;
+        renderApp();
+        return;
+    }
+
+    if (target.closest('[data-ts-check]') && appState.troubleshoot) {
+        var scCheck = getTroubleshootScenarioByLesson(currentLesson().id);
+        if (scCheck && appState.troubleshoot.selectedChoice !== null) {
+            appState.troubleshoot.checked = true;
+            appState.troubleshoot.isCorrect = appState.troubleshoot.selectedChoice === scCheck.correctIndex;
+        }
         renderApp();
         return;
     }

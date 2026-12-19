@@ -12,6 +12,8 @@ const sourceFiles = [
     'src/core/formatters.js',
     'src/core/lessons.js',
     'src/core/lesson_guides.js',
+    'src/core/bom.js',
+    'src/core/troubleshoot.js',
     'src/core/circuit_solver.js',
     'src/ui/workbench_svg.js',
     'src/ui/floorplan_svg.js',

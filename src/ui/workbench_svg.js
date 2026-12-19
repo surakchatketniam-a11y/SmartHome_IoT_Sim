@@ -99,10 +99,19 @@ function renderWorkbenchSvg(lesson, wires, sim, ui) {
         else if (isLiveAC) cls += ' is-live-ac';
         else if (isDCV) cls += ' is-live-dc';
         if (isTraced) cls += ' is-traced';
+        var flowPath = '';
+        if (sim.powerOn && !sim.hasDanger) {
+            if (isLiveAC && w.kind !== 'ac_neutral') {
+                flowPath = '<path d="' + d + '" class="wb-flow flow-ac"/>';
+            } else if (isDCV && w.kind !== 'dc_gnd') {
+                flowPath = '<path d="' + d + '" class="wb-flow ' + (w.kind === 'signal' ? 'flow-sig' : 'flow-dc') + '"/>';
+            }
+        }
         parts.push('<g class="wb-wire-group" data-select-wire="' + idx + '">' +
             '<path d="' + d + '" class="wb-wire-hit"/>' +
             (isTraced ? '<path d="' + d + '" class="wb-wire-halo"/>' : '') +
             '<path d="' + d + '" class="' + cls + '"/>' +
+            flowPath +
             '<title>' + escapeHtml(w.from) + ' ↔ ' + escapeHtml(w.to) + '</title>' +
         '</g>');
     });

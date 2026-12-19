@@ -716,6 +716,276 @@ function getLessonGuide(lessonId) {
 
 // <<< src/core/lesson_guides.js <<<
 
+// >>> src/core/bom.js >>>
+// ==============================================================
+// SmartHome_IoT_Sim - Core: BOM Cart (Bill of Materials)
+// สรุปรายการอุปกรณ์ที่ใช้จริง สเปก แรงดันไฟ และราคาประมาณการ (บาท)
+// ==============================================================
+
+var BOM_CATALOG = {
+    power_ac: { name: 'เมนเบรกเกอร์/แหล่งจ่ายไฟ 220VAC', spec: 'AC 220V 16A (MCB + สาย L/N)', domain: 'AC 220V', estPrice: 180, note: 'ควรมี RCCB/RCBO ป้องกันไฟดูด' },
+    smart_relay: { name: 'Smart Relay Wi-Fi (Sonoff / Tuya)', spec: 'AC 220V 10A รองรับแอปมือถือ', domain: 'AC 220V', estPrice: 220, note: 'ต้องต่อทั้ง L IN และ N IN' },
+    selector: { name: 'Selector Switch 3 ตำแหน่ง', spec: 'MAN / OFF / AUTO (22mm)', domain: 'AC 220V', estPrice: 120, note: 'เลือกโหมดควบคุมหน้าตู้' },
+    timer: { name: 'Timer Relay (ตั้งเวลาเปิด-ปิด)', spec: '220VAC หน้าสัมผัส 15-18 (NO)', domain: 'AC 220V', estPrice: 350, note: 'ตั้งเวลาไฟทางเดิน/หน้าบ้าน' },
+    temp_sensor: { name: 'Thermostat / Temp Switch', spec: '220VAC ปรับค่าอุณหภูมิได้', domain: 'AC 220V', estPrice: 260, note: 'ตัดต่อคอยล์ K1 อัตโนมัติ' },
+    contactor: { name: 'Magnetic Contactor (K1)', spec: 'Coil 220VAC 20A-32A', domain: 'AC 220V', estPrice: 320, note: 'รับภาระกระแสสูงของแอร์' },
+    load_lamp: { name: 'หลอดไฟ LED', spec: 'AC 220V 9W-12W + ขั้วหลอด', domain: 'AC 220V', estPrice: 85, note: 'ไฟห้องนั่งเล่น / ทางเดิน' },
+    load_ac: { name: 'เครื่องปรับอากาศ (โหลดจำลอง)', spec: 'AC 220V 12,000 BTU', domain: 'AC 220V', estPrice: 0, note: 'โหลดจริงภายในบ้าน (ไม่รวมราคาซื้อ)' },
+    load_fan: { name: 'พัดลมตั้งพื้น / ติดผนัง', spec: 'AC 220V 50W', domain: 'AC 220V', estPrice: 650, note: 'สั่งงานผ่าน Relay Module' },
+    load_pump: { name: 'ปั๊มน้ำ / โซลินอยด์สปริงเกอร์', spec: 'AC 220V 1/2 HP + กล่อง IP65', domain: 'AC 220V', estPrice: 950, note: 'ติดตั้งแยกจากโซนเปียกน้ำ' },
+    power_dc: { name: 'Switching Adapter 5V DC', spec: '5V 2A (แยกกราวด์จาก AC)', domain: 'DC 5V', estPrice: 120, note: 'ไฟเลี้ยงบอร์ดและเซนเซอร์' },
+    arduino: { name: 'บอร์ด Arduino Uno R3', spec: '5V Logic (ATmega328P)', domain: 'DC 5V', estPrice: 220, note: 'พร้อมสาย USB อัปโหลดโค้ด' },
+    esp32: { name: 'บอร์ด ESP32 DevKit V1', spec: 'Wi-Fi/BLE (VIN 5V, Logic 3.3V)', domain: 'DC 5V', estPrice: 190, note: 'เหมาะสำหรับงาน IoT รวมศูนย์' },
+    ldr_sensor: { name: 'โมดูลเซนเซอร์แสง LDR', spec: 'DC 5V มีขา DO/AO ปรับความไวได้', domain: 'DC 5V', estPrice: 35, note: 'ตรวจจับกลางวัน/กลางคืน' },
+    dht_sensor: { name: 'เซนเซอร์อุณหภูมิ/ความชื้น DHT22', spec: 'DC 3.3-5V (AM2302)', domain: 'DC 5V', estPrice: 110, note: 'แม่นยำกว่า DHT11' },
+    door_sensor: { name: 'Magnetic Door Switch (Reed)', spec: 'เซนเซอร์แม่เหล็กติดประตู/หน้าต่าง', domain: 'DC 5V', estPrice: 60, note: 'ติดตั้งที่วงกบประตู' },
+    gas_sensor: { name: 'โมดูลเซนเซอร์แก๊ส MQ-2', spec: 'DC 5V ตรวจจับ LPG/ควัน', domain: 'DC 5V', estPrice: 80, note: 'อุ่นฮีตเตอร์ก่อนใช้งานจริง' },
+    soil_sensor: { name: 'เซนเซอร์ความชื้นในดิน', spec: 'DC 3.3-5V (Capacitive/DO)', domain: 'DC 5V', estPrice: 55, note: 'แนะนำแบบ Capacitive กันสนิม' },
+    pir_sensor: { name: 'โมดูลตรวจจับคน PIR (HC-SR501)', spec: 'DC 5V ปรับระยะและหน่วงเวลาได้', domain: 'DC 5V', estPrice: 65, note: 'ติดตั้งบริเวณทางเดิน' },
+    load_buzzer: { name: 'Active Buzzer 5V', spec: 'เสียงเตือนภัยต่อเนื่อง 85dB', domain: 'DC 5V', estPrice: 25, note: 'ต่อขั้ว + / - ให้ถูกฝั่ง' },
+    relay_module: { name: '5V Relay Module (1-Channel)', spec: 'Coil 5V / Contact 250VAC 10A', domain: 'DC ↔ AC', estPrice: 45, note: 'แยกฝั่ง DC/AC เพื่อความปลอดภัย' },
+    relay_module_2ch: { name: '5V Relay Module (2-Channel)', spec: 'Coil 5V / 2x Contact 250VAC 10A', domain: 'DC ↔ AC', estPrice: 75, note: 'แยกคุม CH1 (แอร์) และ CH2 (ไฟ)' }
+};
+
+function getLessonBom(lesson) {
+    if (!lesson || !lesson.components) return [];
+    var byKind = {};
+    var order = [];
+    lesson.components.forEach(function (c) {
+        var meta = BOM_CATALOG[c.kind];
+        if (!meta) return;
+        if (!byKind[c.kind]) {
+            byKind[c.kind] = {
+                id: c.kind,
+                name: meta.name,
+                spec: meta.spec,
+                domain: meta.domain,
+                qty: 0,
+                estPrice: meta.estPrice,
+                note: meta.note
+            };
+            order.push(c.kind);
+        }
+        byKind[c.kind].qty += 1;
+    });
+    return order.map(function (k) { return byKind[k]; });
+}
+
+function getTotalBom(lessonList) {
+    var byId = {};
+    var order = [];
+    (lessonList || []).forEach(function (lesson) {
+        var items = getLessonBom(lesson);
+        items.forEach(function (it) {
+            if (!byId[it.id]) {
+                byId[it.id] = {
+                    id: it.id,
+                    name: it.name,
+                    spec: it.spec,
+                    domain: it.domain,
+                    qty: 0,
+                    estPrice: it.estPrice,
+                    note: it.note
+                };
+                order.push(it.id);
+            }
+            byId[it.id].qty += it.qty;
+        });
+    });
+    return order.map(function (id) { return byId[id]; });
+}
+
+function calcBomTotal(items) {
+    return (items || []).reduce(function (sum, it) {
+        return sum + (Number(it.estPrice) || 0) * (Number(it.qty) || 0);
+    }, 0);
+}
+
+function csvEscape(val) {
+    var s = String(val == null ? '' : val);
+    if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+}
+
+function formatBomCsv(items) {
+    var lines = ['รายการอุปกรณ์,สเปก,ฝั่งไฟ,จำนวน,ราคาต่อชิ้น (บาท),รวม (บาท),หมายเหตุ'];
+    (items || []).forEach(function (it) {
+        var sub = (Number(it.estPrice) || 0) * (Number(it.qty) || 0);
+        lines.push([
+            csvEscape(it.name),
+            csvEscape(it.spec),
+            csvEscape(it.domain),
+            csvEscape(it.qty),
+            csvEscape(it.estPrice),
+            csvEscape(sub),
+            csvEscape(it.note)
+        ].join(','));
+    });
+    lines.push(['รวมประมาณการ', '', '', '', '', csvEscape(calcBomTotal(items)), ''].join(','));
+    return lines.join('\n');
+}
+
+// <<< src/core/bom.js <<<
+
+// >>> src/core/troubleshoot.js >>>
+// ==============================================================
+// SmartHome_IoT_Sim - Core: Troubleshooting Scenarios (Lessons 01-08)
+// จำลองอาการเสียจริงในวงจร ให้ผู้เรียนตรวจวิเคราะห์จากแปลนบ้านและแผงต่อสาย
+// ==============================================================
+
+var TROUBLESHOOT_SCENARIOS = [
+    {
+        id: 'ts_01_lamp_neutral',
+        lessonId: 'smart_lamp',
+        title: 'สั่งเปิดจากแอปแล้ว แต่ไฟห้องนั่งเล่นไม่ติด',
+        symptom: 'เบรกเกอร์เปิดอยู่ และ Smart Relay มีไฟเลี้ยง (RLY_LIN/RLY_NIN ครบ) แต่เมื่อกดเปิดบนแอปมือถือ หลอดไฟห้องนั่งเล่นยังดับสนิท',
+        removeWire: { from: 'N', to: 'LP_N' },
+        testInputs: { powerOn: true, appSwitchOn: true },
+        choices: [
+            'สาย Neutral (N) ที่ไปเข้าหลอดไฟหลุดหรือไม่ครบวงจร',
+            'สายไฟเลี้ยง Smart Relay (L → RLY_LIN) หลุด',
+            'เบรกเกอร์เมนยังไม่ถูกสับขึ้น',
+            'เกิดการลัดวงจร L ชน N ทำให้เบรกเกอร์ตัด'
+        ],
+        correctIndex: 0,
+        explanation: 'หลอดไฟได้รับไฟ L จาก RLY_LOUT แล้ว แต่ไม่มีสาย N กลับครบวงจร (N → LP_N) ทำให้กระแสไหลไม่ครบวงจรและหลอดไม่สว่าง'
+    },
+    {
+        id: 'ts_02_timer_auto',
+        lessonId: 'smart_timer',
+        title: 'โหมด MAN ใช้ได้ปกติ แต่โหมด AUTO Timer ไม่ยอมเปิดไฟ',
+        symptom: 'บิด Selector ไปที่ MAN กดเปิดจากแอปไฟติดปกติ แต่พอบิดไป AUTO และจำลอง Timer ครบเวลาแล้ว ไฟทางเดินยังดับอยู่',
+        removeWire: { from: 'T1_18', to: 'LP_L' },
+        testInputs: { powerOn: true, selectorMode: 'AUTO', timerDone: true },
+        choices: [
+            'สาย N ของ Smart Relay ขาด',
+            'สายออกจากหน้าสัมผัส Timer T1(18) ไปยังหลอดไฟ (LP_L) ขาดหรือหลุด',
+            'สวิตช์ Selector เสียที่ตำแหน่ง MAN',
+            'ไฟเลี้ยงฝั่ง DC 5V ไม่พอ'
+        ],
+        correctIndex: 1,
+        explanation: 'Timer T1 มีไฟเลี้ยง A1-A2 และนับครบเวลาแล้ว แต่สายส่งไฟจาก T1(18) → LP_L ขาด จึงจ่ายไฟออกไปที่หลอดไฟไม่ได้'
+    },
+    {
+        id: 'ts_03_ac_mag_power',
+        lessonId: 'smart_ac_mag',
+        title: 'Magnetic K1 ดูดทำงานแล้ว แต่แอร์ห้องนั่งเล่นไม่ติด',
+        symptom: 'บิดไปโหมด AUTO และปรับอุณหภูมิเป็น 32°C พบว่าไฟสถานะ K1 บนตู้ควบคุมติดแล้ว แต่ตัวแอร์ยังไม่พ่นลมเย็น',
+        removeWire: { from: 'K1_T1', to: 'AC_L' },
+        testInputs: { powerOn: true, selectorMode: 'AUTO', temperature: 32, tempThreshold: 28 },
+        choices: [
+            'Temp Sensor TS1 ไม่ทำงานที่อุณหภูมิ 32°C',
+            'สายคอยล์ K1(A2) → N หลุด',
+            'สายวงจรกำลังขาออกจาก Magnetic K1(T1) → แอร์(L) หลุด',
+            'ต่อไฟบ้าน 220VAC ข้ามเข้าฝั่ง DC'
+        ],
+        correctIndex: 2,
+        explanation: 'วงจรควบคุมทำงานครบ (คอยล์ K1 ดูดติด) แต่สายวงจรกำลังด้านออก K1(T1) → AC_L หลุด แอร์จึงไม่ได้รับไฟกำลัง 220VAC'
+    },
+    {
+        id: 'ts_04_ldr_night',
+        lessonId: 'smart_fan_auto',
+        title: 'ปรับฟ้ามืดแล้ว (10 Lux) แต่ไฟทางเดินไม่ติด',
+        symptom: 'ลดความสว่างลงเหลือ 10 Lux แล้ว แต่ Relay Module ไม่ดูด และไฟทางเดินยังดับอยู่',
+        removeWire: { from: 'LDR_DO', to: 'MCU_D2' },
+        testInputs: { powerOn: true, lux: 10 },
+        choices: [
+            'สายสัญญาณจาก LDR(DO) ไปยัง Arduino(D2) หลุด',
+            'หลอดไฟขาดหรือไม่มีสาย N เข้าหลอด',
+            'เกิดการลัดวงจร 5V ชน GND',
+            'ต้องเปิดแอปมือถือร่วมด้วยในบทนี้'
+        ],
+        correctIndex: 0,
+        explanation: 'เซนเซอร์ LDR ทำงานเมื่อมืดแล้ว แต่สายสัญญาณ DO → D2 หลุด ทำให้ Arduino ไม่ได้รับค่าและไม่สั่ง Relay Module ทำงาน'
+    },
+    {
+        id: 'ts_05_dht_fan',
+        lessonId: 'smart_dht_fan',
+        title: 'ห้องร้อน 33°C แล้ว แต่พัดลมห้องนั่งเล่นไม่หมุน',
+        symptom: 'ปรับอุณหภูมิเป็น 33°C (เกินเกณฑ์ 30°C) แต่สถานะ Relay Module และพัดลมยังไม่ทำงาน',
+        removeWire: { from: 'MCU_D7', to: 'MOD_IN' },
+        testInputs: { powerOn: true, temperature: 33, tempThreshold: 30 },
+        choices: [
+            'DHT22 ใช้ไฟบ้าน 220VAC แทน 5V',
+            'สายสัญญาณขับรีเลย์จาก Arduino(D7) → Relay(IN) หลุด',
+            'พัดลมต้องต่อผ่าน Magnetic Contactor เสมอ',
+            'เกณฑ์อุณหภูมิต้องสูงกว่า 40°C'
+        ],
+        correctIndex: 1,
+        explanation: 'Arduino ได้รับสัญญาณจาก DHT22 แล้ว แต่สายเอาต์พุต D7 → MOD_IN หลุด คอยล์ของ Relay Module จึงไม่ทำงาน'
+    },
+    {
+        id: 'ts_06_security_gas',
+        lessonId: 'smart_security',
+        title: 'เปิดประตู Buzzer ดังปกติ แต่พอจำลองแก๊สรั่วกลับเงียบ',
+        symptom: 'เมื่อจำลองเปิดประตูหน้าบ้าน ไซเรนดังแจ้งเตือนถูกต้อง แต่เมื่อปรับ MQ-2 เป็น 460 ppm (แก๊สรั่ว) ระบบกลับไม่แจ้งเตือน',
+        removeWire: { from: 'MQ_DO', to: 'MCU_D14' },
+        testInputs: { powerOn: true, doorOpen: false, gasPpm: 460 },
+        choices: [
+            'Active Buzzer 5V เสียหรือกลับขั้ว',
+            'สายไฟเลี้ยง ESP32(VIN) หลุด',
+            'สายสัญญาณจาก Gas MQ-2(DO) → ESP32(D14) หลุด',
+            'Magnetic Door Switch ค้างอยู่ที่ตำแหน่งปิด'
+        ],
+        correctIndex: 2,
+        explanation: 'เนื่องจากเปิดประตูแล้ว Buzzer ยังดังได้ แสดงว่า ESP32 และ Buzzer ปกติ ปัญหาจึงอยู่ที่แขนงเซนเซอร์แก๊ส MQ_DO → D14'
+    },
+    {
+        id: 'ts_07_garden_pump',
+        lessonId: 'smart_garden',
+        title: 'ดินแห้งเหลือ 15% แล้ว แต่สปริงเกอร์สวนไม่ทำงาน',
+        symptom: 'ลดความชื้นในดินเหลือ 15% พบว่าหลอด LED ของ Relay Module ติดแล้ว แต่สปริงเกอร์โซนสวนยังนิ่งอยู่',
+        removeWire: { from: 'L', to: 'MOD_COM' },
+        testInputs: { powerOn: true, soilMoisture: 15 },
+        choices: [
+            'สายไฟ AC สายมีไฟ L → Relay(COM) ยังไม่ได้ต่อหรือหลุด',
+            'Soil Moisture ต้องมีค่าเกิน 80% จึงจะเปิดน้ำ',
+            'ESP32 ไม่มีไฟเลี้ยง DC 5V',
+            'สายสัญญาณ Soil(DO) → D34 หลุด'
+        ],
+        correctIndex: 0,
+        explanation: 'ฝั่ง DC และคอยล์รีเลย์ทำงานถูกต้องแล้ว แต่ฝั่งหน้าสัมผัส AC ไม่มีไฟเมน L ป้อนเข้าที่ขั้ว COM จึงไม่มีไฟไปขับปั๊มน้ำ'
+    },
+    {
+        id: 'ts_08_hub_pir',
+        lessonId: 'smart_hub',
+        title: 'แอร์ทำงานปกติ แต่กลางคืนมีคนเดินผ่านไฟทางเดินไม่ติด',
+        symptom: 'ปรับอุณหภูมิ 31°C แอร์ CH1 ทำงานปกติ แต่พอลดแสง 10 Lux และเปิด PIR พบคน ไฟทางเดิน CH2 ยังไม่ติด',
+        removeWire: { from: 'PIR_OUT', to: 'MCU_D5' },
+        testInputs: { powerOn: true, temperature: 24, tempThreshold: 28, lux: 10, motionDetected: true },
+        choices: [
+            'สาย DHT22(DATA) → D4 หลุด',
+            'สายสัญญาณ PIR(OUT) → ESP32(D5) หลุด ทำให้เงื่อนไข AND ไม่ครบ',
+            'สาย N ของแอร์ (AC_N) หลุด',
+            'Relay 2CH ไม่สามารถคุมไฟ 220VAC ได้'
+        ],
+        correctIndex: 1,
+        explanation: 'CH2 ใช้ตรรกะ AND (ต้องทั้งมืด LDR และมีคนผ่าน PIR) เมื่อสาย PIR_OUT → D5 หลุด เงื่อนไขจึงไม่เป็นจริงและ CH2 ไม่ทำงาน'
+    }
+];
+
+function getTroubleshootScenarioByLesson(lessonId) {
+    for (var i = 0; i < TROUBLESHOOT_SCENARIOS.length; i++) {
+        if (TROUBLESHOOT_SCENARIOS[i].lessonId === lessonId) return TROUBLESHOOT_SCENARIOS[i];
+    }
+    return null;
+}
+
+function buildFaultWires(lesson, scenario) {
+    if (!lesson || !scenario) return [];
+    var rm = scenario.removeWire;
+    return (lesson.solutionWires || []).filter(function (w) {
+        if (!rm) return true;
+        var matchFwd = w.from === rm.from && w.to === rm.to;
+        var matchRev = w.from === rm.to && w.to === rm.from;
+        return !(matchFwd || matchRev);
+    }).map(function (w) {
+        return Object.assign({}, w);
+    });
+}
+
+// <<< src/core/troubleshoot.js <<<
+
 // >>> src/core/circuit_solver.js >>>
 // ==============================================================
 // SmartHome_IoT_Sim - Core: Pure AC/DC Mixed Circuit Solver & Grader
@@ -1085,10 +1355,19 @@ function renderWorkbenchSvg(lesson, wires, sim, ui) {
         else if (isLiveAC) cls += ' is-live-ac';
         else if (isDCV) cls += ' is-live-dc';
         if (isTraced) cls += ' is-traced';
+        var flowPath = '';
+        if (sim.powerOn && !sim.hasDanger) {
+            if (isLiveAC && w.kind !== 'ac_neutral') {
+                flowPath = '<path d="' + d + '" class="wb-flow flow-ac"/>';
+            } else if (isDCV && w.kind !== 'dc_gnd') {
+                flowPath = '<path d="' + d + '" class="wb-flow ' + (w.kind === 'signal' ? 'flow-sig' : 'flow-dc') + '"/>';
+            }
+        }
         parts.push('<g class="wb-wire-group" data-select-wire="' + idx + '">' +
             '<path d="' + d + '" class="wb-wire-hit"/>' +
             (isTraced ? '<path d="' + d + '" class="wb-wire-halo"/>' : '') +
             '<path d="' + d + '" class="' + cls + '"/>' +
+            flowPath +
             '<title>' + escapeHtml(w.from) + ' ↔ ' + escapeHtml(w.to) + '</title>' +
         '</g>');
     });
@@ -1313,6 +1592,9 @@ var appState = {
     selectedTerminal: null,
     selectedWireIndex: null,
     guideLessonId: null,
+    bomOpen: false,
+    bomScope: 'current',
+    troubleshoot: null,
     wiringNotice: null,
     gradeResult: null,
     hintStep: 0,
@@ -1404,6 +1686,7 @@ function switchLesson(id) {
     appState.view = 'lab';
     appState.selectedTerminal = null;
     appState.selectedWireIndex = null;
+    appState.troubleshoot = null;
     appState.wiringNotice = null;
     appState.gradeResult = null;
     appState.hintStep = 0;
@@ -1453,6 +1736,91 @@ function renderGuideModal() {
     '</div>';
 }
 
+function getActiveBomItems() {
+    if (appState.bomScope === 'all') return getTotalBom(LESSONS);
+    return getLessonBom(currentLesson());
+}
+
+function renderBomModal() {
+    if (!appState.bomOpen) return '';
+    var items = getActiveBomItems();
+    var total = calcBomTotal(items);
+    var titleText = appState.bomScope === 'all'
+        ? 'รวมอุปกรณ์ทุกบทเรียน (01–08)'
+        : 'บทที่ ' + escapeHtml(currentLesson().number) + ': ' + escapeHtml(currentLesson().shortTitle);
+    var rows = items.map(function (it) {
+        var sub = (Number(it.estPrice) || 0) * (Number(it.qty) || 0);
+        return '<tr>' +
+            '<td><strong>' + escapeHtml(it.name) + '</strong><span class="bom-note">' + escapeHtml(it.note) + '</span></td>' +
+            '<td>' + escapeHtml(it.spec) + '</td>' +
+            '<td><span class="pill">' + escapeHtml(it.domain) + '</span></td>' +
+            '<td class="mono num-col">' + it.qty + '</td>' +
+            '<td class="mono num-col">' + (sub > 0 ? sub.toLocaleString() : '—') + '</td>' +
+        '</tr>';
+    }).join('');
+    return '<div class="modal-backdrop" data-close-bom="1" role="dialog" aria-modal="true">' +
+        '<div class="modal-box modal-wide">' +
+            '<div class="modal-head">' +
+                '<div><span class="pill level">BOM CART</span><h3>รายการอุปกรณ์ที่ใช้จริง — ' + titleText + '</h3></div>' +
+                '<button type="button" class="close-btn" data-close-bom="1" aria-label="ปิด">×</button>' +
+            '</div>' +
+            '<div class="modal-body">' +
+                '<div class="bom-toolbar">' +
+                    '<div class="seg-row bom-seg">' +
+                        '<button type="button" class="seg-btn" data-bom-scope="current" aria-pressed="' + (appState.bomScope === 'current') + '">เฉพาะบทเรียนนี้</button>' +
+                        '<button type="button" class="seg-btn" data-bom-scope="all" aria-pressed="' + (appState.bomScope === 'all') + '">รวมทุกบท (01–08)</button>' +
+                    '</div>' +
+                    '<div class="bom-total-chip">งบประมาณรวมโดยประมาณ: <strong class="mono">' + total.toLocaleString() + ' บาท</strong></div>' +
+                '</div>' +
+                '<div class="bom-table-wrap"><table class="bom-table">' +
+                    '<thead><tr><th>อุปกรณ์</th><th>สเปก</th><th>ฝั่งไฟ</th><th class="num-col">จำนวน</th><th class="num-col">ราคา (บาท)</th></tr></thead>' +
+                    '<tbody>' + rows + '</tbody>' +
+                '</table></div>' +
+            '</div>' +
+            '<div class="modal-foot">' +
+                '<button type="button" class="btn-secondary" data-bom-copy="1">คัดลอกรายการ</button>' +
+                '<button type="button" class="btn-secondary" data-bom-csv="1">ดาวน์โหลด CSV</button>' +
+                '<button type="button" class="btn-primary" data-close-bom="1">ปิดหน้าต่าง</button>' +
+            '</div>' +
+        '</div>' +
+    '</div>';
+}
+
+function renderTroubleshootPanel(lesson) {
+    if (!appState.troubleshoot) return '';
+    var sc = getTroubleshootScenarioByLesson(lesson.id);
+    if (!sc) return '';
+    var ts = appState.troubleshoot;
+    var choicesHtml = sc.choices.map(function (ch, idx) {
+        var isSel = ts.selectedChoice === idx;
+        var cls = 'ts-choice' + (isSel ? ' is-selected' : '');
+        if (ts.checked) {
+            if (idx === sc.correctIndex) cls += ' is-correct';
+            else if (isSel) cls += ' is-wrong';
+        }
+        return '<button type="button" class="' + cls + '" data-ts-choice="' + idx + '">' +
+            '<span class="mono ts-idx">' + (idx + 1) + '</span><span>' + escapeHtml(ch) + '</span>' +
+        '</button>';
+    }).join('');
+    var feedback = '';
+    if (ts.checked) {
+        feedback = '<div class="ts-feedback ' + (ts.isCorrect ? 'is-pass' : 'is-fail') + '">' +
+            '<strong>' + (ts.isCorrect ? '✓ วินิจฉัยถูกต้อง!' : '✗ ยังไม่ตรง — คำตอบที่ถูกต้องคือข้อ ' + (sc.correctIndex + 1)) + '</strong>' +
+            '<p>' + escapeHtml(sc.explanation) + '</p>' +
+        '</div>';
+    }
+    return '<div class="ts-panel">' +
+        '<div class="ts-head"><div><span class="pill ts-pill">โหมดฝึกซ่อมบำรุง</span><h4>' + escapeHtml(sc.title) + '</h4></div>' +
+        '<button type="button" class="btn-secondary" data-ts-toggle="1">ออกจากโหมดฝึกซ่อม</button></div>' +
+        '<p class="ts-symptom"><strong>อาการเสีย:</strong> ' + escapeHtml(sc.symptom) + '</p>' +
+        '<div class="ts-choices">' + choicesHtml + '</div>' +
+        '<div class="ts-actions">' +
+            '<button type="button" class="btn-primary" data-ts-check="1"' + (ts.selectedChoice === null ? ' disabled' : '') + '>ตรวจคำตอบการวินิจฉัย</button>' +
+        '</div>' +
+        feedback +
+    '</div>';
+}
+
 function renderHomeHtml() {
     var passedCount = LESSONS.filter(function (l) { return appState.passedLessons[l.id]; }).length;
     var pct = Math.round((passedCount / LESSONS.length) * 100);
@@ -1487,7 +1855,10 @@ function renderHomeHtml() {
                 '<p class="subtitle">ไล่ระดับจาก Smart Relay 220VAC (Sonoff/Tuya + Timer + Temp + Magnetic + Selector) สู่ Arduino Uno และ ESP32</p>' +
             '</div>' +
             '<div class="hero-side">' +
-                '<button type="button" class="btn-secondary" data-toggle-theme="1">' + (appState.theme === 'dark' ? 'โหมดสว่าง (Light)' : 'โหมดมืด (Dark)') + '</button>' +
+                '<div class="hero-btns">' +
+                    '<button type="button" class="btn-secondary" data-open-bom="all">รายการอุปกรณ์ (BOM)</button>' +
+                    '<button type="button" class="btn-secondary" data-toggle-theme="1">' + (appState.theme === 'dark' ? 'โหมดสว่าง (Light)' : 'โหมดมืด (Dark)') + '</button>' +
+                '</div>' +
                 '<div class="progress-box">' +
                     '<div class="progress-head"><span>ความก้าวหน้า</span><strong class="mono">' + passedCount + ' / ' + LESSONS.length + ' (' + pct + '%)</strong></div>' +
                     '<progress max="100" value="' + pct + '"></progress>' +
@@ -1628,6 +1999,7 @@ function renderLabHtml() {
                 '<select class="lesson-select" data-lesson-select="1">' + selectOpts + '</select>' +
                 '<button type="button" class="btn-secondary" data-open-lesson="' + escapeHtml(next ? next.id : '') + '"' + (!next ? ' disabled' : '') + '>→</button>' +
                 '<button type="button" class="btn-secondary" data-open-guide="' + escapeHtml(lesson.id) + '">ความรู้พื้นฐาน</button>' +
+                '<button type="button" class="btn-secondary" data-open-bom="current">BOM</button>' +
                 '<button type="button" class="btn-secondary" data-toggle-theme="1">' + (appState.theme === 'dark' ? 'สว่าง' : 'มืด') + '</button>' +
             '</div>' +
         '</div>' +
@@ -1656,12 +2028,14 @@ function renderLabHtml() {
                     '<div class="wire-actions">' +
                         (appState.selectedWireIndex !== null ? '<button type="button" class="btn-danger" data-action="delete-wire">ลบสายที่เลือก</button>' : '') +
                         '<button type="button" class="btn-primary" data-action="grade">ตรวจวงจรอัตโนมัติ</button>' +
+                        '<button type="button" class="btn-secondary' + (appState.troubleshoot ? ' is-ts-active' : '') + '" data-ts-toggle="1">' + (appState.troubleshoot ? 'ปิดโหมดซ่อม' : 'โหมดฝึกซ่อม') + '</button>' +
                         '<button type="button" class="btn-secondary" data-action="hint">คำใบ้ (' + appState.hintStep + '/' + lesson.hints.length + ')</button>' +
                         '<button type="button" class="btn-secondary" data-action="autowire">เฉลยสาย</button>' +
                         '<button type="button" class="btn-secondary" data-action="clear">ล้างสาย</button>' +
                     '</div>' +
                 '</div>' +
                 noticeHtml +
+                renderTroubleshootPanel(lesson) +
                 '<div class="wb-wrap">' + renderWorkbenchSvg(lesson, wires, sim, appState) + '</div>' +
                 '<div class="legend-row">' +
                     '<span><i class="sw sw-ac-live"></i>AC 220V (L)</span>' +
@@ -1679,7 +2053,7 @@ function renderLabHtml() {
 
 function renderAppHtml() {
     var inner = appState.view === 'home' ? renderHomeHtml() : renderLabHtml();
-    return '<div class="shell" data-theme="' + escapeHtml(appState.theme) + '">' + inner + renderGuideModal() + '</div>';
+    return '<div class="shell" data-theme="' + escapeHtml(appState.theme) + '">' + inner + renderGuideModal() + renderBomModal() + '</div>';
 }
 
 function renderApp() {
@@ -1772,6 +2146,108 @@ function onClick(ev) {
 
     if (target.matches('[data-close-guide]') || target.closest('.close-btn[data-close-guide]') || target.closest('.modal-foot [data-close-guide]')) {
         appState.guideLessonId = null;
+        renderApp();
+        return;
+    }
+
+    var bomBtn = target.closest('[data-open-bom]');
+    if (bomBtn) {
+        appState.bomScope = bomBtn.getAttribute('data-open-bom') === 'all' ? 'all' : 'current';
+        appState.bomOpen = true;
+        renderApp();
+        return;
+    }
+
+    if (target.matches('[data-close-bom]') || target.closest('.close-btn[data-close-bom]') || target.closest('.modal-foot [data-close-bom]')) {
+        appState.bomOpen = false;
+        renderApp();
+        return;
+    }
+
+    var bomScopeBtn = target.closest('[data-bom-scope]');
+    if (bomScopeBtn) {
+        appState.bomScope = bomScopeBtn.getAttribute('data-bom-scope') === 'all' ? 'all' : 'current';
+        renderApp();
+        return;
+    }
+
+    if (target.closest('[data-bom-copy]')) {
+        var bItems = getActiveBomItems();
+        var text = bItems.map(function (it) {
+            return '- ' + it.name + ' (' + it.spec + ') x' + it.qty + ' [' + it.domain + '] ~' + ((Number(it.estPrice) || 0) * it.qty) + ' บาท';
+        }).join('\n') + '\nรวมประมาณการ: ' + calcBomTotal(bItems) + ' บาท';
+        if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(function () {});
+        }
+        appState.wiringNotice = { type: 'info', text: 'คัดลอกรายการอุปกรณ์ (BOM) เรียบร้อยแล้ว' };
+        appState.bomOpen = false;
+        renderApp();
+        return;
+    }
+
+    if (target.closest('[data-bom-csv]')) {
+        if (typeof document !== 'undefined' && typeof Blob !== 'undefined' && typeof URL !== 'undefined') {
+            var csv = '\uFEFF' + formatBomCsv(getActiveBomItems());
+            var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            var url = URL.createObjectURL(blob);
+            var link = document.createElement('a');
+            link.href = url;
+            link.download = 'SmartHome_IoT_BOM_' + (appState.bomScope === 'all' ? 'all' : currentLesson().number) + '.csv';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+        return;
+    }
+
+    if (target.closest('[data-ts-toggle]')) {
+        var curL = currentLesson();
+        if (appState.troubleshoot) {
+            setCurrentWires(appState.troubleshoot.savedWires || []);
+            appState.troubleshoot = null;
+            appState.powerOn = false;
+            appState.coils = {};
+            appState.wiringNotice = null;
+        } else {
+            var sc = getTroubleshootScenarioByLesson(curL.id);
+            if (sc) {
+                var saved = currentWires().map(function (w) { return Object.assign({}, w); });
+                setCurrentWires(buildFaultWires(curL, sc));
+                var ti = sc.testInputs || {};
+                appState.powerOn = true;
+                if (ti.appSwitchOn != null) appState.appSwitchOn = Boolean(ti.appSwitchOn);
+                if (ti.selectorMode != null) appState.selectorMode = ti.selectorMode;
+                if (ti.timerDone != null) appState.timerDone = Boolean(ti.timerDone);
+                if (ti.temperature != null) appState.temperature = Number(ti.temperature);
+                if (ti.lux != null) appState.lux = Number(ti.lux);
+                if (ti.doorOpen != null) appState.doorOpen = Boolean(ti.doorOpen);
+                if (ti.gasPpm != null) appState.gasPpm = Number(ti.gasPpm);
+                if (ti.soilMoisture != null) appState.soilMoisture = Number(ti.soilMoisture);
+                if (ti.motionDetected != null) appState.motionDetected = Boolean(ti.motionDetected);
+                appState.coils = {};
+                appState.gradeResult = null;
+                appState.troubleshoot = { scenarioId: sc.id, savedWires: saved, selectedChoice: null, checked: false, isCorrect: false };
+            }
+        }
+        renderApp();
+        return;
+    }
+
+    var tsChoiceBtn = target.closest('[data-ts-choice]');
+    if (tsChoiceBtn && appState.troubleshoot) {
+        appState.troubleshoot.selectedChoice = Number(tsChoiceBtn.getAttribute('data-ts-choice'));
+        appState.troubleshoot.checked = false;
+        renderApp();
+        return;
+    }
+
+    if (target.closest('[data-ts-check]') && appState.troubleshoot) {
+        var scCheck = getTroubleshootScenarioByLesson(currentLesson().id);
+        if (scCheck && appState.troubleshoot.selectedChoice !== null) {
+            appState.troubleshoot.checked = true;
+            appState.troubleshoot.isCorrect = appState.troubleshoot.selectedChoice === scCheck.correctIndex;
+        }
         renderApp();
         return;
     }

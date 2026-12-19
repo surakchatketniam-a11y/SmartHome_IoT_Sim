@@ -166,3 +166,66 @@ test('Smart Home Hub (บทที่ 08): CH1 แอร์ทำงานตา
     const cross = plain(sim.solveCircuit(l, [{ from: 'L', to: 'MOD_IN1' }], { powerOn: true }, {}));
     assert.equal(cross.crossDomainDanger, true);
 });
+
+test('Phase 3 Flow Animation: แสดงเส้นกระแส/สัญญาณเมื่อจ่ายไฟและปลอดภัย แต่ซ่อนเมื่อมีอันตรายหรือปิดเบรกเกอร์', () => {
+    const l = plain(sim.getLessonById('smart_hub'));
+    const w = l.solutionWires;
+
+    const offSim = plain(sim.solveCircuit(l, w, { powerOn: false }, {}));
+    const offSvg = sim.renderWorkbenchSvg(l, w, offSim, {});
+    assert.doesNotMatch(offSvg, /wb-flow/);
+
+    const onSim = plain(sim.solveCircuit(l, w, { powerOn: true, temperature: 31, tempThreshold: 28, lux: 10, motionDetected: true }, {}));
+    const onSvg = sim.renderWorkbenchSvg(l, w, onSim, {});
+    assert.match(onSvg, /wb-flow flow-ac/);
+    assert.match(onSvg, /wb-flow flow-dc/);
+    assert.match(onSvg, /wb-flow flow-sig/);
+
+    const dangerSim = plain(sim.solveCircuit(l, [{ from: 'L', to: 'MOD_IN1' }], { powerOn: true }, {}));
+    const dangerSvg = sim.renderWorkbenchSvg(l, [{ from: 'L', to: 'MOD_IN1' }], dangerSim, {});
+    assert.doesNotMatch(dangerSvg, /wb-flow/);
+});
+
+test('Phase 3 Troubleshooting: ทุกบทเรียน (01-08) มีโจทย์ฝึกซ่อมที่ทำให้วงจรเสียจริงและเรนเดอร์ Panel ได้', () => {
+    for (const lesson of plain(sim.LESSONS)) {
+        const sc = plain(sim.getTroubleshootScenarioByLesson(lesson.id));
+        assert.ok(sc, 'missing scenario for ' + lesson.id);
+        assert.ok(sc.choices.length === 4, lesson.id + ' choices');
+        assert.ok(sc.correctIndex >= 0 && sc.correctIndex < 4, lesson.id + ' correctIndex');
+
+        const faultWires = plain(sim.buildFaultWires(lesson, sc));
+        assert.equal(faultWires.length, lesson.solutionWires.length - 1, lesson.id + ' should remove 1 wire');
+
+        const grade = plain(sim.gradeWiring(lesson, faultWires));
+        assert.equal(grade.allPassed, false, lesson.id + ' fault wires must fail grading');
+    }
+
+    sim.switchLesson('smart_lamp');
+    const sc01 = plain(sim.getTroubleshootScenarioByLesson('smart_lamp'));
+    sim.appState.troubleshoot = { scenarioId: sc01.id, savedWires: [], selectedChoice: sc01.correctIndex, checked: true, isCorrect: true };
+    const html = sim.renderAppHtml();
+    assert.match(html, /โหมดฝึกซ่อมบำรุง/);
+    assert.match(html, /วินิจฉัยถูกต้อง!/);
+});
+
+test('Phase 3 BOM Cart: คำนวณรายการอุปกรณ์, รวมทุกบท, Export CSV และเรนเดอร์ Modal ได้', () => {
+    for (const lesson of plain(sim.LESSONS)) {
+        const items = plain(sim.getLessonBom(lesson));
+        assert.ok(items.length >= 3, lesson.id + ' bom items');
+        assert.ok(sim.calcBomTotal(items) > 0, lesson.id + ' bom total > 0');
+    }
+
+    const allItems = plain(sim.getTotalBom(plain(sim.LESSONS)));
+    assert.ok(allItems.length >= 10);
+    const totalAll = sim.calcBomTotal(allItems);
+    const csv = sim.formatBomCsv(allItems);
+    assert.match(csv, /รายการอุปกรณ์,สเปก,ฝั่งไฟ,จำนวน/);
+    assert.match(csv, new RegExp(String(totalAll)));
+
+    sim.appState.bomOpen = true;
+    sim.appState.bomScope = 'all';
+    const html = sim.renderAppHtml();
+    assert.match(html, /BOM CART/);
+    assert.match(html, /ดาวน์โหลด CSV/);
+    sim.appState.bomOpen = false;
+});
