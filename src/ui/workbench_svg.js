@@ -56,7 +56,12 @@ function renderWorkbenchSvg(lesson, wires, sim, ui) {
         var isActive = Boolean(
             (sim.coils && sim.coils[c.id]) ||
             (c.kind === 'relay_module_2ch' && sim.coils && (sim.coils.CH1 || sim.coils.CH2)) ||
-            (c.kind === 'load_lamp' && ((sim.loadsOn && sim.loadsOn.livingLamp) || (sim.loadsOn && sim.loadsOn.hallLamp))) ||
+            (c.kind === 'load_lamp' && (
+                (c.id === 'LAMP_LIV' && sim.loadsOn && sim.loadsOn.livingLamp) ||
+                (c.id === 'LAMP_KIT' && sim.loadsOn && sim.loadsOn.kitchenLamp) ||
+                (c.id === 'LAMP_POR' && sim.loadsOn && sim.loadsOn.hallLamp) ||
+                (c.id === 'LAMP1' && ((sim.loadsOn && sim.loadsOn.livingLamp) || (sim.loadsOn && sim.loadsOn.hallLamp)))
+            )) ||
             (c.kind === 'load_ac' && sim.loadsOn && sim.loadsOn.livingAC) ||
             (c.kind === 'load_fan' && sim.loadsOn && sim.loadsOn.livingFan) ||
             (c.kind === 'load_pump' && sim.loadsOn && sim.loadsOn.gardenPump) ||
@@ -74,6 +79,11 @@ function renderWorkbenchSvg(lesson, wires, sim, ui) {
         if (c.kind === 'pir_sensor') subText = ui.motionDetected ? 'พบคน (ON)' : 'นิ่ง (OFF)';
         if (c.kind === 'load_buzzer') subText = (sim.loadsOn && sim.loadsOn.alarmBuzzer) ? 'ALARM! ดังเตือนภัย' : 'เงียบ (Standby)';
         if (c.kind === 'smart_relay') subText = ui.appSwitchOn ? 'APP: ON (เปิด)' : 'APP: OFF (ปิด)';
+        if (c.kind === 'tx_switch_3g') {
+            subText = (sim.coils && sim.coils.TX1)
+                ? ('L1:' + (ui.txCh1 ? 'ON' : 'OFF') + ' · L2:' + (ui.txCh2 ? 'ON' : 'OFF') + ' · L3:' + (ui.txCh3 ? 'ON' : 'OFF'))
+                : 'ไม่มีไฟเลี้ยง (เช็ค L/N)';
+        }
         if (c.kind === 'timer') subText = sim.coils && sim.coils.T1 ? (ui.timerDone ? 'TIME UP (ON)' : 'COUNTING...') : 'STANDBY';
 
         var isBottomRow = c.y >= 200;

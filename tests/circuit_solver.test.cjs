@@ -16,8 +16,8 @@ function loadSim() {
 const sim = loadSim();
 const plain = (x) => JSON.parse(JSON.stringify(x));
 
-test('ทุกบทเรียน (01-08): สายเฉลยผ่านเกณฑ์ตรวจวงจร 100% และมีคู่มือความรู้พื้นฐานครบ', () => {
-    assert.equal(plain(sim.LESSONS).length, 8);
+test('ทุกบทเรียน (01-09): สายเฉลยผ่านเกณฑ์ตรวจวงจร 100% และมีคู่มือความรู้พื้นฐานครบ', () => {
+    assert.equal(plain(sim.LESSONS).length, 9);
     for (const lesson of plain(sim.LESSONS)) {
         const res = plain(sim.gradeWiring(lesson, lesson.solutionWires));
         assert.equal(res.allPassed, true, lesson.id + ': ' + JSON.stringify(res.checks));
@@ -228,4 +228,34 @@ test('Phase 3 BOM Cart: คำนวณรายการอุปกรณ์, 
     assert.match(html, /BOM CART/);
     assert.match(html, /ดาวน์โหลด CSV/);
     sim.appState.bomOpen = false;
+});
+
+test('TX Gen2 3-Gang (บทที่ 09): ต้องต่อสาย N และแยกคุมไฟ 3 ห้อง (นั่งเล่น/ครัว/ระเบียง) ได้อิสระ', () => {
+    const l = plain(sim.getLessonById('smart_tx_3gang'));
+    const w = l.solutionWires;
+
+    // ตัดสาย N เข้าสวิตช์ TX_N → ต้องไม่ติดทั้ง 3 ดวง
+    const noNeutral = w.filter((x) => !(x.from === 'N' && x.to === 'TX_N'));
+    const dead = plain(sim.solveCircuit(l, noNeutral, { powerOn: true, txCh1: true, txCh2: true, txCh3: true }, {}));
+    assert.equal(dead.coils.TX1, false);
+    assert.equal(dead.loadsOn.livingLamp, false);
+    assert.equal(dead.loadsOn.kitchenLamp, false);
+    assert.equal(dead.loadsOn.hallLamp, false);
+
+    // ต่อครบ → แยกเปิด L2 (ห้องครัว) อย่างเดียวได้
+    const base = plain(sim.solveCircuit(l, w, { powerOn: true, txCh1: false, txCh2: false, txCh3: false }, {}));
+    assert.equal(base.coils.TX1, true);
+    const onlyKit = plain(sim.solveCircuit(l, w, { powerOn: true, txCh1: false, txCh2: true, txCh3: false }, base.coils));
+    assert.equal(onlyKit.loadsOn.livingLamp, false);
+    assert.equal(onlyKit.loadsOn.kitchenLamp, true);
+    assert.equal(onlyKit.loadsOn.hallLamp, false);
+
+    sim.switchLesson('smart_tx_3gang');
+    sim.appState.wiresByLesson.smart_tx_3gang = w;
+    sim.appState.powerOn = true;
+    sim.appState.txCh2 = true;
+    const html = sim.renderAppHtml();
+    assert.match(html, /SONOFF • TX Gen2/);
+    assert.match(html, /MATTER • ONLINE/);
+    assert.match(html, /tx-btn is-powered is-on/);
 });

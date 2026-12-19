@@ -553,6 +553,67 @@ var LESSONS = [
             'ขั้นที่ 2 (สายสัญญาณ): ต่อ DHT(DATA)→D4, LDR(DO)→D18, PIR(OUT)→D5 และต่อเอาต์พุต D26→IN1 (แอร์), D27→IN2 (ไฟทางเดิน)',
             'ขั้นที่ 3 (ฝั่ง AC แยกเด็ดขาด): CH1 ต่อ L→C1, NO1→AC_L, N→AC_N | CH2 ต่อ L→C2, NO2→LP_L, N→LP_N'
         ]
+    },
+    {
+        id: 'smart_tx_3gang',
+        number: '09',
+        level: 'Basic',
+        platform: 'SONOFF TX Gen2 3-Gang (Matter)',
+        shortTitle: 'สวิตช์สัมผัส 3 ปุ่ม (TX Gen2)',
+        title: 'ต่อสวิตช์สัมผัสอัจฉริยะ SONOFF TX Gen2 (3-Gang, Matter) คุมไฟ 3 โซนในบ้าน',
+        description: 'ฝึกต่อสวิตช์ผนังกระจกสัมผัส 3 ช่อง (100-240VAC, ต้องใช้สาย N) เพื่อควบคุมหลอดไฟ 3 จุดจริงในบ้าน: ห้องนั่งเล่น (L1), ห้องครัว/ทานอาหาร (L2) และระเบียงหน้าบ้าน (L3)',
+        floorRoom: 'living',
+        controls: { appSwitch: false, selector: false, timer: false, tempSensor: false, ldrSensor: false, tx3Gang: true },
+        loads: [
+            { id: 'livingLamp', label: 'ไฟห้องนั่งเล่น (L1)', room: 'living', type: 'lamp', lTerm: 'LIV_L', nTerm: 'LIV_N' },
+            { id: 'kitchenLamp', label: 'ไฟห้องครัว/ทานอาหาร (L2)', room: 'kitchen', type: 'lamp', lTerm: 'KIT_L', nTerm: 'KIT_N' },
+            { id: 'hallLamp', label: 'ไฟระเบียงหน้าบ้าน (L3)', room: 'hall', type: 'lamp', lTerm: 'POR_L', nTerm: 'POR_N' }
+        ],
+        components: [
+            { id: 'PWR', kind: 'power_ac', label: 'ไฟบ้าน 220VAC', sub: 'Main L / N', x: 36, y: 26, w: 148, h: 112 },
+            { id: 'TX1', kind: 'tx_switch_3g', label: 'SONOFF TX Gen2 (3C)', sub: 'Matter Touch · 10A/gang (ต้องใช้ N)', x: 256, y: 26, w: 388, h: 112 },
+            { id: 'LAMP_LIV', kind: 'load_lamp', label: 'ไฟห้องนั่งเล่น', sub: 'Output L1 (220VAC)', x: 58, y: 268, w: 220, h: 116 },
+            { id: 'LAMP_KIT', kind: 'load_lamp', label: 'ไฟห้องครัว/ทานอาหาร', sub: 'Output L2 (220VAC)', x: 330, y: 268, w: 220, h: 116 },
+            { id: 'LAMP_POR', kind: 'load_lamp', label: 'ไฟระเบียงหน้าบ้าน', sub: 'Output L3 (220VAC)', x: 602, y: 268, w: 220, h: 116 }
+        ],
+        terminals: [
+            { id: 'L', comp: 'PWR', label: 'L', x: 78, y: 122, role: 'live', domain: 'AC' },
+            { id: 'N', comp: 'PWR', label: 'N', x: 142, y: 122, role: 'neutral', domain: 'AC' },
+            { id: 'TX_L', comp: 'TX1', label: 'L IN', x: 306, y: 122, domain: 'AC' },
+            { id: 'TX_N', comp: 'TX1', label: 'N IN', x: 378, y: 122, domain: 'AC' },
+            { id: 'TX_L1', comp: 'TX1', label: 'L1', x: 450, y: 122, domain: 'AC' },
+            { id: 'TX_L2', comp: 'TX1', label: 'L2', x: 522, y: 122, domain: 'AC' },
+            { id: 'TX_L3', comp: 'TX1', label: 'L3', x: 594, y: 122, domain: 'AC' },
+            { id: 'LIV_L', comp: 'LAMP_LIV', label: 'L', x: 122, y: 294, domain: 'AC' },
+            { id: 'LIV_N', comp: 'LAMP_LIV', label: 'N', x: 214, y: 294, domain: 'AC' },
+            { id: 'KIT_L', comp: 'LAMP_KIT', label: 'L', x: 394, y: 294, domain: 'AC' },
+            { id: 'KIT_N', comp: 'LAMP_KIT', label: 'N', x: 486, y: 294, domain: 'AC' },
+            { id: 'POR_L', comp: 'LAMP_POR', label: 'L', x: 666, y: 294, domain: 'AC' },
+            { id: 'POR_N', comp: 'LAMP_POR', label: 'N', x: 758, y: 294, domain: 'AC' }
+        ],
+        contacts: [
+            { id: 'c_tx1', from: 'TX_L', to: 'TX_L1', type: 'tx_ch1', coil: 'TX1' },
+            { id: 'c_tx2', from: 'TX_L', to: 'TX_L2', type: 'tx_ch2', coil: 'TX1' },
+            { id: 'c_tx3', from: 'TX_L', to: 'TX_L3', type: 'tx_ch3', coil: 'TX1' }
+        ],
+        coils: [
+            { id: 'TX1', a1: 'TX_L', a2: 'TX_N', name: 'TX Gen2 3-Gang Power', domain: 'AC' }
+        ],
+        solutionWires: [
+            { from: 'L', to: 'TX_L', kind: 'ac_live' },
+            { from: 'N', to: 'TX_N', kind: 'ac_neutral' },
+            { from: 'TX_L1', to: 'LIV_L', kind: 'ac_live' },
+            { from: 'N', to: 'LIV_N', kind: 'ac_neutral' },
+            { from: 'TX_L2', to: 'KIT_L', kind: 'ac_live' },
+            { from: 'N', to: 'KIT_N', kind: 'ac_neutral' },
+            { from: 'TX_L3', to: 'POR_L', kind: 'ac_live' },
+            { from: 'N', to: 'POR_N', kind: 'ac_neutral' }
+        ],
+        hints: [
+            'ขั้นที่ 1 (จ่ายไฟเลี้ยงสวิตช์ TX Gen2): ต่อ L → TX_L (L IN) และ N → TX_N (N IN) — ขาดสาย N สวิตช์จะไม่ทำงาน',
+            'ขั้นที่ 2 (ต่อสายออก 3 โซน): L1 → ไฟห้องนั่งเล่น(L), L2 → ไฟห้องครัว(L), L3 → ไฟระเบียงหน้าบ้าน(L)',
+            'ขั้นที่ 3 (ต่อสาย Neutral กลับทุกหลอด): ต่อ N → LIV_N, KIT_N และ POR_N ให้ครบทั้ง 3 ดวง'
+        ]
     }
 ];
 
@@ -707,6 +768,22 @@ var LESSON_GUIDES = {
             'ทดสอบทั้ง 2 เงื่อนไขบนแถบจำลองเซนเซอร์ ดูแอร์และไฟทางเดินทำงานแยกกันอย่างอิสระ'
         ],
         safetyTip: 'ในวงจรหลายช่องสัญญาณ ระวังสาย L/N ของ CH1 หรือ CH2 ต่อสลับข้ามไปแตะขั้ว DC (VCC/GND/IN1/IN2) ของบอร์ด Relay 2CH'
+    },
+    smart_tx_3gang: {
+        overview: 'SONOFF TX Gen2 (T6-3C-120M) เป็นสวิตช์ผนังกระจกสัมผัสอัจฉริยะ 3 ปุ่มที่รองรับมาตรฐาน Matter (100-240VAC, สูงสุด 10A/ช่อง รวม 16A) ควบคุมหลอดไฟ 3 โซนในบ้านได้ทั้งการแตะหน้าจอและผ่านแอป Smart Home',
+        whyNeeded: 'บ้านจริงมักรวมสวิตช์ไฟ 3 ดวงไว้ในบล็อกฝังผนังจุดเดียว การเข้าใจการต่อสวิตช์อัจฉริยะที่ "ต้องใช้สาย Neutral (N)" เป็นทักษะสำคัญที่สุดในการติดตั้ง Smart Switch ของจริง',
+        keyParts: [
+            { name: 'ขั้ว L IN / N IN', desc: 'ไฟเลี้ยงวงจรสัมผัสและชิป Wi-Fi/Matter ภายในสวิตช์ (ต้องต่อสาย N เสมอ ต่างจากสวิตช์กลไกรุ่นเก่า)' },
+            { name: 'ขั้ว L1 / L2 / L3', desc: 'สายมีไฟขาออกแยกอิสระสำหรับคุมหลอดไฟ 3 ห้อง (ห้องนั่งเล่น, ห้องครัว/ทานอาหาร, ระเบียงหน้าบ้าน)' },
+            { name: 'หลอดไฟ 3 โซน (220VAC)', desc: 'แต่ละดวงรับไฟจาก L1/L2/L3 และต้องต่อสายกลับ N ให้ครบวงจรทุกดวง' }
+        ],
+        stepByStep: [
+            'ต่อ L → TX_L (L IN) และ N → TX_N (N IN) เพื่อจ่ายไฟเลี้ยงให้สวิตช์ TX Gen2 พร้อมทำงาน',
+            'ต่อสายขาออก L1 → ไฟห้องนั่งเล่น(L), L2 → ไฟห้องครัว(L), L3 → ไฟระเบียงหน้าบ้าน(L)',
+            'ต่อสาย Neutral (N) เข้าที่ขั้ว N ของหลอดไฟทั้ง 3 ดวง (LIV_N, KIT_N, POR_N)',
+            'เปิดเบรกเกอร์ แล้วลองแตะปุ่มสัมผัสทั้ง 3 ปุ่มบนหน้ากากกระจก TX Gen2 ดูไฟติด-ดับทีละห้องบนแปลนบ้าน!'
+        ],
+        safetyTip: 'ระวังอย่าต่อ L IN ชน N IN โดยตรง และอย่าใช้สวิตช์คุมโหลดเกิน 10A ต่อช่อง หรือเกิน 16A รวมทั้ง 3 ช่อง (PC+Glass Panel)'
     }
 };
 
@@ -744,7 +821,8 @@ var BOM_CATALOG = {
     pir_sensor: { name: 'โมดูลตรวจจับคน PIR (HC-SR501)', spec: 'DC 5V ปรับระยะและหน่วงเวลาได้', domain: 'DC 5V', estPrice: 65, note: 'ติดตั้งบริเวณทางเดิน' },
     load_buzzer: { name: 'Active Buzzer 5V', spec: 'เสียงเตือนภัยต่อเนื่อง 85dB', domain: 'DC 5V', estPrice: 25, note: 'ต่อขั้ว + / - ให้ถูกฝั่ง' },
     relay_module: { name: '5V Relay Module (1-Channel)', spec: 'Coil 5V / Contact 250VAC 10A', domain: 'DC ↔ AC', estPrice: 45, note: 'แยกฝั่ง DC/AC เพื่อความปลอดภัย' },
-    relay_module_2ch: { name: '5V Relay Module (2-Channel)', spec: 'Coil 5V / 2x Contact 250VAC 10A', domain: 'DC ↔ AC', estPrice: 75, note: 'แยกคุม CH1 (แอร์) และ CH2 (ไฟ)' }
+    relay_module_2ch: { name: '5V Relay Module (2-Channel)', spec: 'Coil 5V / 2x Contact 250VAC 10A', domain: 'DC ↔ AC', estPrice: 75, note: 'แยกคุม CH1 (แอร์) และ CH2 (ไฟ)' },
+    tx_switch_3g: { name: 'SONOFF TX Gen2 (3-Gang Matter)', spec: '100-240VAC 10A/gang (รวม 16A) PC+Glass', domain: 'AC 220V', estPrice: 690, note: 'ขนาด 120×74mm ต้องเดินสาย Neutral (N)' }
 };
 
 function getLessonBom(lesson) {
@@ -961,6 +1039,22 @@ var TROUBLESHOOT_SCENARIOS = [
         ],
         correctIndex: 1,
         explanation: 'CH2 ใช้ตรรกะ AND (ต้องทั้งมืด LDR และมีคนผ่าน PIR) เมื่อสาย PIR_OUT → D5 หลุด เงื่อนไขจึงไม่เป็นจริงและ CH2 ไม่ทำงาน'
+    },
+    {
+        id: 'ts_09_tx_neutral',
+        lessonId: 'smart_tx_3gang',
+        title: 'สวิตช์สัมผัส TX Gen2 ไฟสถานะปุ่มดับสนิท กดเปิดไฟไม่ติดทั้ง 3 ห้อง',
+        symptom: 'สับเบรกเกอร์เมนขึ้นแล้ว และสายขาออก L1/L2/L3 ต่อครบ แต่หน้าจอสัมผัส TX Gen2 ไม่มีไฟเลี้ยง กดเปิดแล้วหลอดไฟทั้ง 3 โซนไม่ติดเลย',
+        removeWire: { from: 'N', to: 'TX_N' },
+        testInputs: { powerOn: true, txCh1: true, txCh2: true, txCh3: true },
+        choices: [
+            'หลอดไฟ LED ทั้ง 3 ดวงขาดพร้อมกัน',
+            'ไม่ได้ต่อสาย Neutral (N → TX_N) เข้าไฟเลี้ยงสวิตช์ TX Gen2',
+            'ต้องต่อสายดิน DC 5V เพิ่มเข้ากับสวิตช์ผนัง',
+            'สวิตช์รองรับได้เฉพาะหลอดไฟ 1 ดวงเท่านั้น'
+        ],
+        correctIndex: 1,
+        explanation: 'SONOFF TX Gen2 เป็นสวิตช์อัจฉริยะแบบต้องใช้สาย Neutral (N IN) เพื่อเลี้ยงวงจรสัมผัสและโมดูล Matter หากสาย N → TX_N หลุด สวิตช์จะดับทั้งแผง'
     }
 ];
 
@@ -1008,6 +1102,9 @@ function isContactClosed(ct, inputs, coils, dcVccNodes) {
         case 'gas_high': return Number(inp.gasPpm != null ? inp.gasPpm : 0) >= 300;
         case 'soil_dry': return Number(inp.soilMoisture != null ? inp.soilMoisture : 60) <= 35;
         case 'pir_motion': return Boolean(inp.motionDetected);
+        case 'tx_ch1': return Boolean(inp.txCh1 && (!ct.coil || c[ct.coil]));
+        case 'tx_ch2': return Boolean(inp.txCh2 && (!ct.coil || c[ct.coil]));
+        case 'tx_ch3': return Boolean(inp.txCh3 && (!ct.coil || c[ct.coil]));
         case 'logic_gate_and': return Boolean(vcc[ct.inA] && vcc[ct.inB]);
         case 'coil_no': return Boolean(c[ct.coil]);
         case 'coil_nc': return !c[ct.coil];
@@ -1243,6 +1340,15 @@ function gradeWiring(lesson, wires) {
         var hDarkMove = solveCircuit(lesson, wires, { powerOn: true, temperature: 24, tempThreshold: lesson.tempThreshold || 28, lux: 10, motionDetected: true }, hBase.coils);
         checks.push({ label: '2. CH1 แอร์อัตโนมัติ: อุณหภูมิสูง (31°C) เปิดแอร์ห้องนั่งเล่นโดยไม่กวนไฟทางเดิน', pass: !hHot.hasDanger && hHot.loadsOn.livingAC && !hHot.loadsOn.hallLamp && !hBase.loadsOn.livingAC, detail: (hHot.loadsOn.livingAC && !hHot.loadsOn.hallLamp) ? 'ผ่าน' : 'ตรวจ CH1: DHT_D → ESP(D4), ESP(D26) → CH1(IN1), L → COM1 / NO1 → AC_L' });
         checks.push({ label: '3. CH2 ไฟทางเดินอัจฉริยะ: ต้องทั้ง "มืด (≤30 Lux)" และ "มีความเคลื่อนไหว (PIR)"', pass: !hDarkNoMove.loadsOn.hallLamp && !hDayMove.loadsOn.hallLamp && hDarkMove.loadsOn.hallLamp, detail: (!hDarkNoMove.loadsOn.hallLamp && !hDayMove.loadsOn.hallLamp && hDarkMove.loadsOn.hallLamp) ? 'ผ่าน' : 'ตรวจ CH2: LDR_DO → ESP(D18), PIR_OUT → ESP(D5), ESP(D27) → CH2(IN2), L → COM2 / NO2 → LP_L' });
+    } else if (lesson.id === 'smart_tx_3gang') {
+        var txOff = solveCircuit(lesson, wires, { powerOn: true, txCh1: false, txCh2: false, txCh3: false }, {});
+        var tx1 = solveCircuit(lesson, wires, { powerOn: true, txCh1: true, txCh2: false, txCh3: false }, txOff.coils);
+        var tx2 = solveCircuit(lesson, wires, { powerOn: true, txCh1: false, txCh2: true, txCh3: false }, txOff.coils);
+        var tx3 = solveCircuit(lesson, wires, { powerOn: true, txCh1: false, txCh2: false, txCh3: true }, txOff.coils);
+        checks.push({ label: '2. ไฟเลี้ยงสวิตช์ TX Gen2 (L IN / N IN) ครบ และปิดหลอดไฟทั้ง 3 โซนเมื่อยังไม่กดปุ่ม', pass: !txOff.hasDanger && txOff.coils.TX1 && !txOff.loadsOn.livingLamp && !txOff.loadsOn.kitchenLamp && !txOff.loadsOn.hallLamp, detail: txOff.coils.TX1 ? 'ผ่าน' : 'ตรวจสายไฟเลี้ยง L → TX_L และ N → TX_N (สวิตช์ต้องใช้สาย N)' });
+        checks.push({ label: '3. ปุ่ม 1 (L1): เปิดเฉพาะไฟห้องนั่งเล่น', pass: tx1.loadsOn.livingLamp && !tx1.loadsOn.kitchenLamp && !tx1.loadsOn.hallLamp, detail: (tx1.loadsOn.livingLamp && !tx1.loadsOn.kitchenLamp && !tx1.loadsOn.hallLamp) ? 'ผ่าน' : 'ตรวจสาย TX_L1 → LIV_L และ N → LIV_N' });
+        checks.push({ label: '4. ปุ่ม 2 (L2): เปิดเฉพาะไฟห้องครัว / ทานอาหาร', pass: !tx2.loadsOn.livingLamp && tx2.loadsOn.kitchenLamp && !tx2.loadsOn.hallLamp, detail: (tx2.loadsOn.kitchenLamp && !tx2.loadsOn.livingLamp && !tx2.loadsOn.hallLamp) ? 'ผ่าน' : 'ตรวจสาย TX_L2 → KIT_L และ N → KIT_N' });
+        checks.push({ label: '5. ปุ่ม 3 (L3): เปิดเฉพาะไฟระเบียงหน้าบ้าน', pass: !tx3.loadsOn.livingLamp && !tx3.loadsOn.kitchenLamp && tx3.loadsOn.hallLamp, detail: (tx3.loadsOn.hallLamp && !tx3.loadsOn.livingLamp && !tx3.loadsOn.kitchenLamp) ? 'ผ่าน' : 'ตรวจสาย TX_L3 → POR_L และ N → POR_N' });
     }
 
     return {
@@ -1312,7 +1418,12 @@ function renderWorkbenchSvg(lesson, wires, sim, ui) {
         var isActive = Boolean(
             (sim.coils && sim.coils[c.id]) ||
             (c.kind === 'relay_module_2ch' && sim.coils && (sim.coils.CH1 || sim.coils.CH2)) ||
-            (c.kind === 'load_lamp' && ((sim.loadsOn && sim.loadsOn.livingLamp) || (sim.loadsOn && sim.loadsOn.hallLamp))) ||
+            (c.kind === 'load_lamp' && (
+                (c.id === 'LAMP_LIV' && sim.loadsOn && sim.loadsOn.livingLamp) ||
+                (c.id === 'LAMP_KIT' && sim.loadsOn && sim.loadsOn.kitchenLamp) ||
+                (c.id === 'LAMP_POR' && sim.loadsOn && sim.loadsOn.hallLamp) ||
+                (c.id === 'LAMP1' && ((sim.loadsOn && sim.loadsOn.livingLamp) || (sim.loadsOn && sim.loadsOn.hallLamp)))
+            )) ||
             (c.kind === 'load_ac' && sim.loadsOn && sim.loadsOn.livingAC) ||
             (c.kind === 'load_fan' && sim.loadsOn && sim.loadsOn.livingFan) ||
             (c.kind === 'load_pump' && sim.loadsOn && sim.loadsOn.gardenPump) ||
@@ -1330,6 +1441,11 @@ function renderWorkbenchSvg(lesson, wires, sim, ui) {
         if (c.kind === 'pir_sensor') subText = ui.motionDetected ? 'พบคน (ON)' : 'นิ่ง (OFF)';
         if (c.kind === 'load_buzzer') subText = (sim.loadsOn && sim.loadsOn.alarmBuzzer) ? 'ALARM! ดังเตือนภัย' : 'เงียบ (Standby)';
         if (c.kind === 'smart_relay') subText = ui.appSwitchOn ? 'APP: ON (เปิด)' : 'APP: OFF (ปิด)';
+        if (c.kind === 'tx_switch_3g') {
+            subText = (sim.coils && sim.coils.TX1)
+                ? ('L1:' + (ui.txCh1 ? 'ON' : 'OFF') + ' · L2:' + (ui.txCh2 ? 'ON' : 'OFF') + ' · L3:' + (ui.txCh3 ? 'ON' : 'OFF'))
+                : 'ไม่มีไฟเลี้ยง (เช็ค L/N)';
+        }
         if (c.kind === 'timer') subText = sim.coils && sim.coils.T1 ? (ui.timerDone ? 'TIME UP (ON)' : 'COUNTING...') : 'STANDBY';
 
         var isBottomRow = c.y >= 200;
@@ -1431,6 +1547,7 @@ function fpStepRow(x, y, count, dx, dy, w, h) {
 
 function renderFloorPlanSvg(lesson, sim, ui) {
     var livingLampOn = Boolean(sim.loadsOn && sim.loadsOn.livingLamp);
+    var kitchenLampOn = Boolean(sim.loadsOn && sim.loadsOn.kitchenLamp);
     var hallLampOn = Boolean(sim.loadsOn && sim.loadsOn.hallLamp);
     var livingAcOn = Boolean(sim.loadsOn && sim.loadsOn.livingAC);
     var livingFanOn = Boolean(sim.loadsOn && sim.loadsOn.livingFan);
@@ -1564,6 +1681,9 @@ function renderFloorPlanSvg(lesson, sim, ui) {
     if (livingLampOn) {
         out.push('<rect x="280" y="282" width="160" height="144" fill="#fef08a" fill-opacity="0.22"/>');
     }
+    if (kitchenLampOn) {
+        out.push('<rect x="384" y="118" width="226" height="164" fill="#fef08a" fill-opacity="0.22"/>');
+    }
     if (livingAcOn) {
         out.push('<rect x="280" y="282" width="160" height="144" fill="#38bdf8" fill-opacity="0.14"/>');
     }
@@ -1688,6 +1808,15 @@ function renderFloorPlanSvg(lesson, sim, ui) {
     }
     out.push('<circle cx="358" cy="356" r="12" class="fp-lamp' + (livingLampOn ? ' is-on' : '') + '"/>');
     out.push('<text x="358" y="359.5" text-anchor="middle" class="fp-lamp-icon">' + (livingLampOn ? 'ON' : '•') + '</text>');
+
+    // --- ห้องครัว / ทานอาหาร: โคมไฟเพดาน (บท 09 TX Gen2 L2) ---
+    if ((lesson.loads || []).some(function (ld) { return ld.id === 'kitchenLamp'; }) || kitchenLampOn) {
+        if (kitchenLampOn) {
+            out.push('<circle cx="530" cy="216" r="88" fill="url(#fpLampGlow)" class="fp-glow"/>');
+        }
+        out.push('<circle cx="530" cy="216" r="12" class="fp-lamp' + (kitchenLampOn ? ' is-on' : '') + '"/>');
+        out.push('<text x="530" y="219.5" text-anchor="middle" class="fp-lamp-icon">' + (kitchenLampOn ? 'ON' : '•') + '</text>');
+    }
 
     // --- ห้องนั่งเล่น: แอร์ติดผนัง + ลมเย็น ---
     if ((lesson.loads || []).some(function (ld) { return ld.id === 'livingAC'; }) || livingAcOn) {
@@ -1822,6 +1951,9 @@ var appState = {
     gasPpm: 80,
     soilMoisture: 60,
     motionDetected: false,
+    txCh1: false,
+    txCh2: false,
+    txCh3: false,
     coils: {}
 };
 
@@ -1887,7 +2019,10 @@ function evaluateNow() {
         doorOpen: appState.doorOpen,
         gasPpm: appState.gasPpm,
         soilMoisture: appState.soilMoisture,
-        motionDetected: appState.motionDetected
+        motionDetected: appState.motionDetected,
+        txCh1: appState.txCh1,
+        txCh2: appState.txCh2,
+        txCh3: appState.txCh3
     }, appState.coils);
     appState.coils = sim.coils;
     return sim;
@@ -1914,6 +2049,9 @@ function switchLesson(id) {
     appState.gasPpm = 80;
     appState.soilMoisture = 60;
     appState.motionDetected = false;
+    appState.txCh1 = false;
+    appState.txCh2 = false;
+    appState.txCh3 = false;
     appState.coils = {};
 }
 
@@ -2260,11 +2398,33 @@ function renderLabHtml() {
         '</div>' +
     '</div>';
 
+    var txPowered = Boolean(appState.powerOn && !sim.hasDanger && sim.coils && sim.coils.TX1);
+    var tx3Html = controls.tx3Gang
+        ? '<div class="tx-panel">' +
+            '<div class="tx-glass" role="group" aria-label="สวิตช์สัมผัส SONOFF TX Gen2 3 ปุ่ม">' +
+                '<span class="tx-brand">SONOFF • TX Gen2</span>' +
+                [
+                    { key: 'tx1', ch: 'L1', room: 'ห้องนั่งเล่น', on: appState.txCh1 },
+                    { key: 'tx2', ch: 'L2', room: 'ห้องครัว/ทานอาหาร', on: appState.txCh2 },
+                    { key: 'tx3', ch: 'L3', room: 'ระเบียงหน้าบ้าน', on: appState.txCh3 }
+                ].map(function (b) {
+                    var lit = Boolean(txPowered && b.on);
+                    return '<button type="button" class="tx-btn' + (txPowered ? ' is-powered' : '') + (lit ? ' is-on' : '') + '" data-ctrl="' + b.key + '" aria-pressed="' + Boolean(b.on) + '">' +
+                        '<span class="tx-ring"><i class="tx-led"></i></span>' +
+                        '<span class="tx-btn-meta"><strong>' + b.ch + '</strong><span>' + b.room + '</span></span>' +
+                    '</button>';
+                }).join('') +
+                '<span class="tx-foot mono">' + (txPowered ? 'MATTER • ONLINE' : 'NO POWER (L/N)') + '</span>' +
+            '</div>' +
+          '</div>'
+        : '';
+
     var auxSensorsHtml = timerHtml + tempHtml + ldrHtml + pirHtml + doorHtml + gasHtml + alertAppHtml + soilHtml;
-    var consoleHtml = appHtml
+    var sideWidgetHtml = appHtml || tx3Html;
+    var consoleHtml = sideWidgetHtml
         ? '<div class="ctrl-console has-phone">' +
             '<div class="ctrl-col-hw">' + mcbHtml + selectorHtml + '</div>' +
-            '<div class="ctrl-col-phone">' + appHtml + '</div>' +
+            '<div class="ctrl-col-phone">' + sideWidgetHtml + '</div>' +
           '</div>' +
           (auxSensorsHtml ? '<div class="sensors-grid">' + auxSensorsHtml + '</div>' : '')
         : '<div class="ctrl-console">' +
@@ -2506,6 +2666,9 @@ function onClick(ev) {
                 if (ti.gasPpm != null) appState.gasPpm = Number(ti.gasPpm);
                 if (ti.soilMoisture != null) appState.soilMoisture = Number(ti.soilMoisture);
                 if (ti.motionDetected != null) appState.motionDetected = Boolean(ti.motionDetected);
+                if (ti.txCh1 != null) appState.txCh1 = Boolean(ti.txCh1);
+                if (ti.txCh2 != null) appState.txCh2 = Boolean(ti.txCh2);
+                if (ti.txCh3 != null) appState.txCh3 = Boolean(ti.txCh3);
                 appState.coils = {};
                 appState.gradeResult = null;
                 appState.troubleshoot = { scenarioId: sc.id, savedWires: saved, selectedChoice: null, checked: false, isCorrect: false };
@@ -2579,6 +2742,9 @@ function onClick(ev) {
         if (c === 'timer') appState.timerDone = !appState.timerDone;
         if (c === 'door') appState.doorOpen = !appState.doorOpen;
         if (c === 'pir') appState.motionDetected = !appState.motionDetected;
+        if (c === 'tx1') appState.txCh1 = !appState.txCh1;
+        if (c === 'tx2') appState.txCh2 = !appState.txCh2;
+        if (c === 'tx3') appState.txCh3 = !appState.txCh3;
         renderApp();
         return;
     }

@@ -19,6 +19,9 @@ function isContactClosed(ct, inputs, coils, dcVccNodes) {
         case 'gas_high': return Number(inp.gasPpm != null ? inp.gasPpm : 0) >= 300;
         case 'soil_dry': return Number(inp.soilMoisture != null ? inp.soilMoisture : 60) <= 35;
         case 'pir_motion': return Boolean(inp.motionDetected);
+        case 'tx_ch1': return Boolean(inp.txCh1 && (!ct.coil || c[ct.coil]));
+        case 'tx_ch2': return Boolean(inp.txCh2 && (!ct.coil || c[ct.coil]));
+        case 'tx_ch3': return Boolean(inp.txCh3 && (!ct.coil || c[ct.coil]));
         case 'logic_gate_and': return Boolean(vcc[ct.inA] && vcc[ct.inB]);
         case 'coil_no': return Boolean(c[ct.coil]);
         case 'coil_nc': return !c[ct.coil];
@@ -254,6 +257,15 @@ function gradeWiring(lesson, wires) {
         var hDarkMove = solveCircuit(lesson, wires, { powerOn: true, temperature: 24, tempThreshold: lesson.tempThreshold || 28, lux: 10, motionDetected: true }, hBase.coils);
         checks.push({ label: '2. CH1 แอร์อัตโนมัติ: อุณหภูมิสูง (31°C) เปิดแอร์ห้องนั่งเล่นโดยไม่กวนไฟทางเดิน', pass: !hHot.hasDanger && hHot.loadsOn.livingAC && !hHot.loadsOn.hallLamp && !hBase.loadsOn.livingAC, detail: (hHot.loadsOn.livingAC && !hHot.loadsOn.hallLamp) ? 'ผ่าน' : 'ตรวจ CH1: DHT_D → ESP(D4), ESP(D26) → CH1(IN1), L → COM1 / NO1 → AC_L' });
         checks.push({ label: '3. CH2 ไฟทางเดินอัจฉริยะ: ต้องทั้ง "มืด (≤30 Lux)" และ "มีความเคลื่อนไหว (PIR)"', pass: !hDarkNoMove.loadsOn.hallLamp && !hDayMove.loadsOn.hallLamp && hDarkMove.loadsOn.hallLamp, detail: (!hDarkNoMove.loadsOn.hallLamp && !hDayMove.loadsOn.hallLamp && hDarkMove.loadsOn.hallLamp) ? 'ผ่าน' : 'ตรวจ CH2: LDR_DO → ESP(D18), PIR_OUT → ESP(D5), ESP(D27) → CH2(IN2), L → COM2 / NO2 → LP_L' });
+    } else if (lesson.id === 'smart_tx_3gang') {
+        var txOff = solveCircuit(lesson, wires, { powerOn: true, txCh1: false, txCh2: false, txCh3: false }, {});
+        var tx1 = solveCircuit(lesson, wires, { powerOn: true, txCh1: true, txCh2: false, txCh3: false }, txOff.coils);
+        var tx2 = solveCircuit(lesson, wires, { powerOn: true, txCh1: false, txCh2: true, txCh3: false }, txOff.coils);
+        var tx3 = solveCircuit(lesson, wires, { powerOn: true, txCh1: false, txCh2: false, txCh3: true }, txOff.coils);
+        checks.push({ label: '2. ไฟเลี้ยงสวิตช์ TX Gen2 (L IN / N IN) ครบ และปิดหลอดไฟทั้ง 3 โซนเมื่อยังไม่กดปุ่ม', pass: !txOff.hasDanger && txOff.coils.TX1 && !txOff.loadsOn.livingLamp && !txOff.loadsOn.kitchenLamp && !txOff.loadsOn.hallLamp, detail: txOff.coils.TX1 ? 'ผ่าน' : 'ตรวจสายไฟเลี้ยง L → TX_L และ N → TX_N (สวิตช์ต้องใช้สาย N)' });
+        checks.push({ label: '3. ปุ่ม 1 (L1): เปิดเฉพาะไฟห้องนั่งเล่น', pass: tx1.loadsOn.livingLamp && !tx1.loadsOn.kitchenLamp && !tx1.loadsOn.hallLamp, detail: (tx1.loadsOn.livingLamp && !tx1.loadsOn.kitchenLamp && !tx1.loadsOn.hallLamp) ? 'ผ่าน' : 'ตรวจสาย TX_L1 → LIV_L และ N → LIV_N' });
+        checks.push({ label: '4. ปุ่ม 2 (L2): เปิดเฉพาะไฟห้องครัว / ทานอาหาร', pass: !tx2.loadsOn.livingLamp && tx2.loadsOn.kitchenLamp && !tx2.loadsOn.hallLamp, detail: (tx2.loadsOn.kitchenLamp && !tx2.loadsOn.livingLamp && !tx2.loadsOn.hallLamp) ? 'ผ่าน' : 'ตรวจสาย TX_L2 → KIT_L และ N → KIT_N' });
+        checks.push({ label: '5. ปุ่ม 3 (L3): เปิดเฉพาะไฟระเบียงหน้าบ้าน', pass: !tx3.loadsOn.livingLamp && !tx3.loadsOn.kitchenLamp && tx3.loadsOn.hallLamp, detail: (tx3.loadsOn.hallLamp && !tx3.loadsOn.livingLamp && !tx3.loadsOn.kitchenLamp) ? 'ผ่าน' : 'ตรวจสาย TX_L3 → POR_L และ N → POR_N' });
     }
 
     return {

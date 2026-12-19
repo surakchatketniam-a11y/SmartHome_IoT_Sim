@@ -531,6 +531,67 @@ var LESSONS = [
             'ขั้นที่ 2 (สายสัญญาณ): ต่อ DHT(DATA)→D4, LDR(DO)→D18, PIR(OUT)→D5 และต่อเอาต์พุต D26→IN1 (แอร์), D27→IN2 (ไฟทางเดิน)',
             'ขั้นที่ 3 (ฝั่ง AC แยกเด็ดขาด): CH1 ต่อ L→C1, NO1→AC_L, N→AC_N | CH2 ต่อ L→C2, NO2→LP_L, N→LP_N'
         ]
+    },
+    {
+        id: 'smart_tx_3gang',
+        number: '09',
+        level: 'Basic',
+        platform: 'SONOFF TX Gen2 3-Gang (Matter)',
+        shortTitle: 'สวิตช์สัมผัส 3 ปุ่ม (TX Gen2)',
+        title: 'ต่อสวิตช์สัมผัสอัจฉริยะ SONOFF TX Gen2 (3-Gang, Matter) คุมไฟ 3 โซนในบ้าน',
+        description: 'ฝึกต่อสวิตช์ผนังกระจกสัมผัส 3 ช่อง (100-240VAC, ต้องใช้สาย N) เพื่อควบคุมหลอดไฟ 3 จุดจริงในบ้าน: ห้องนั่งเล่น (L1), ห้องครัว/ทานอาหาร (L2) และระเบียงหน้าบ้าน (L3)',
+        floorRoom: 'living',
+        controls: { appSwitch: false, selector: false, timer: false, tempSensor: false, ldrSensor: false, tx3Gang: true },
+        loads: [
+            { id: 'livingLamp', label: 'ไฟห้องนั่งเล่น (L1)', room: 'living', type: 'lamp', lTerm: 'LIV_L', nTerm: 'LIV_N' },
+            { id: 'kitchenLamp', label: 'ไฟห้องครัว/ทานอาหาร (L2)', room: 'kitchen', type: 'lamp', lTerm: 'KIT_L', nTerm: 'KIT_N' },
+            { id: 'hallLamp', label: 'ไฟระเบียงหน้าบ้าน (L3)', room: 'hall', type: 'lamp', lTerm: 'POR_L', nTerm: 'POR_N' }
+        ],
+        components: [
+            { id: 'PWR', kind: 'power_ac', label: 'ไฟบ้าน 220VAC', sub: 'Main L / N', x: 36, y: 26, w: 148, h: 112 },
+            { id: 'TX1', kind: 'tx_switch_3g', label: 'SONOFF TX Gen2 (3C)', sub: 'Matter Touch · 10A/gang (ต้องใช้ N)', x: 256, y: 26, w: 388, h: 112 },
+            { id: 'LAMP_LIV', kind: 'load_lamp', label: 'ไฟห้องนั่งเล่น', sub: 'Output L1 (220VAC)', x: 58, y: 268, w: 220, h: 116 },
+            { id: 'LAMP_KIT', kind: 'load_lamp', label: 'ไฟห้องครัว/ทานอาหาร', sub: 'Output L2 (220VAC)', x: 330, y: 268, w: 220, h: 116 },
+            { id: 'LAMP_POR', kind: 'load_lamp', label: 'ไฟระเบียงหน้าบ้าน', sub: 'Output L3 (220VAC)', x: 602, y: 268, w: 220, h: 116 }
+        ],
+        terminals: [
+            { id: 'L', comp: 'PWR', label: 'L', x: 78, y: 122, role: 'live', domain: 'AC' },
+            { id: 'N', comp: 'PWR', label: 'N', x: 142, y: 122, role: 'neutral', domain: 'AC' },
+            { id: 'TX_L', comp: 'TX1', label: 'L IN', x: 306, y: 122, domain: 'AC' },
+            { id: 'TX_N', comp: 'TX1', label: 'N IN', x: 378, y: 122, domain: 'AC' },
+            { id: 'TX_L1', comp: 'TX1', label: 'L1', x: 450, y: 122, domain: 'AC' },
+            { id: 'TX_L2', comp: 'TX1', label: 'L2', x: 522, y: 122, domain: 'AC' },
+            { id: 'TX_L3', comp: 'TX1', label: 'L3', x: 594, y: 122, domain: 'AC' },
+            { id: 'LIV_L', comp: 'LAMP_LIV', label: 'L', x: 122, y: 294, domain: 'AC' },
+            { id: 'LIV_N', comp: 'LAMP_LIV', label: 'N', x: 214, y: 294, domain: 'AC' },
+            { id: 'KIT_L', comp: 'LAMP_KIT', label: 'L', x: 394, y: 294, domain: 'AC' },
+            { id: 'KIT_N', comp: 'LAMP_KIT', label: 'N', x: 486, y: 294, domain: 'AC' },
+            { id: 'POR_L', comp: 'LAMP_POR', label: 'L', x: 666, y: 294, domain: 'AC' },
+            { id: 'POR_N', comp: 'LAMP_POR', label: 'N', x: 758, y: 294, domain: 'AC' }
+        ],
+        contacts: [
+            { id: 'c_tx1', from: 'TX_L', to: 'TX_L1', type: 'tx_ch1', coil: 'TX1' },
+            { id: 'c_tx2', from: 'TX_L', to: 'TX_L2', type: 'tx_ch2', coil: 'TX1' },
+            { id: 'c_tx3', from: 'TX_L', to: 'TX_L3', type: 'tx_ch3', coil: 'TX1' }
+        ],
+        coils: [
+            { id: 'TX1', a1: 'TX_L', a2: 'TX_N', name: 'TX Gen2 3-Gang Power', domain: 'AC' }
+        ],
+        solutionWires: [
+            { from: 'L', to: 'TX_L', kind: 'ac_live' },
+            { from: 'N', to: 'TX_N', kind: 'ac_neutral' },
+            { from: 'TX_L1', to: 'LIV_L', kind: 'ac_live' },
+            { from: 'N', to: 'LIV_N', kind: 'ac_neutral' },
+            { from: 'TX_L2', to: 'KIT_L', kind: 'ac_live' },
+            { from: 'N', to: 'KIT_N', kind: 'ac_neutral' },
+            { from: 'TX_L3', to: 'POR_L', kind: 'ac_live' },
+            { from: 'N', to: 'POR_N', kind: 'ac_neutral' }
+        ],
+        hints: [
+            'ขั้นที่ 1 (จ่ายไฟเลี้ยงสวิตช์ TX Gen2): ต่อ L → TX_L (L IN) และ N → TX_N (N IN) — ขาดสาย N สวิตช์จะไม่ทำงาน',
+            'ขั้นที่ 2 (ต่อสายออก 3 โซน): L1 → ไฟห้องนั่งเล่น(L), L2 → ไฟห้องครัว(L), L3 → ไฟระเบียงหน้าบ้าน(L)',
+            'ขั้นที่ 3 (ต่อสาย Neutral กลับทุกหลอด): ต่อ N → LIV_N, KIT_N และ POR_N ให้ครบทั้ง 3 ดวง'
+        ]
     }
 ];
 

@@ -36,6 +36,9 @@ var appState = {
     gasPpm: 80,
     soilMoisture: 60,
     motionDetected: false,
+    txCh1: false,
+    txCh2: false,
+    txCh3: false,
     coils: {}
 };
 
@@ -101,7 +104,10 @@ function evaluateNow() {
         doorOpen: appState.doorOpen,
         gasPpm: appState.gasPpm,
         soilMoisture: appState.soilMoisture,
-        motionDetected: appState.motionDetected
+        motionDetected: appState.motionDetected,
+        txCh1: appState.txCh1,
+        txCh2: appState.txCh2,
+        txCh3: appState.txCh3
     }, appState.coils);
     appState.coils = sim.coils;
     return sim;
@@ -128,6 +134,9 @@ function switchLesson(id) {
     appState.gasPpm = 80;
     appState.soilMoisture = 60;
     appState.motionDetected = false;
+    appState.txCh1 = false;
+    appState.txCh2 = false;
+    appState.txCh3 = false;
     appState.coils = {};
 }
 
@@ -474,11 +483,33 @@ function renderLabHtml() {
         '</div>' +
     '</div>';
 
+    var txPowered = Boolean(appState.powerOn && !sim.hasDanger && sim.coils && sim.coils.TX1);
+    var tx3Html = controls.tx3Gang
+        ? '<div class="tx-panel">' +
+            '<div class="tx-glass" role="group" aria-label="สวิตช์สัมผัส SONOFF TX Gen2 3 ปุ่ม">' +
+                '<span class="tx-brand">SONOFF • TX Gen2</span>' +
+                [
+                    { key: 'tx1', ch: 'L1', room: 'ห้องนั่งเล่น', on: appState.txCh1 },
+                    { key: 'tx2', ch: 'L2', room: 'ห้องครัว/ทานอาหาร', on: appState.txCh2 },
+                    { key: 'tx3', ch: 'L3', room: 'ระเบียงหน้าบ้าน', on: appState.txCh3 }
+                ].map(function (b) {
+                    var lit = Boolean(txPowered && b.on);
+                    return '<button type="button" class="tx-btn' + (txPowered ? ' is-powered' : '') + (lit ? ' is-on' : '') + '" data-ctrl="' + b.key + '" aria-pressed="' + Boolean(b.on) + '">' +
+                        '<span class="tx-ring"><i class="tx-led"></i></span>' +
+                        '<span class="tx-btn-meta"><strong>' + b.ch + '</strong><span>' + b.room + '</span></span>' +
+                    '</button>';
+                }).join('') +
+                '<span class="tx-foot mono">' + (txPowered ? 'MATTER • ONLINE' : 'NO POWER (L/N)') + '</span>' +
+            '</div>' +
+          '</div>'
+        : '';
+
     var auxSensorsHtml = timerHtml + tempHtml + ldrHtml + pirHtml + doorHtml + gasHtml + alertAppHtml + soilHtml;
-    var consoleHtml = appHtml
+    var sideWidgetHtml = appHtml || tx3Html;
+    var consoleHtml = sideWidgetHtml
         ? '<div class="ctrl-console has-phone">' +
             '<div class="ctrl-col-hw">' + mcbHtml + selectorHtml + '</div>' +
-            '<div class="ctrl-col-phone">' + appHtml + '</div>' +
+            '<div class="ctrl-col-phone">' + sideWidgetHtml + '</div>' +
           '</div>' +
           (auxSensorsHtml ? '<div class="sensors-grid">' + auxSensorsHtml + '</div>' : '')
         : '<div class="ctrl-console">' +
@@ -720,6 +751,9 @@ function onClick(ev) {
                 if (ti.gasPpm != null) appState.gasPpm = Number(ti.gasPpm);
                 if (ti.soilMoisture != null) appState.soilMoisture = Number(ti.soilMoisture);
                 if (ti.motionDetected != null) appState.motionDetected = Boolean(ti.motionDetected);
+                if (ti.txCh1 != null) appState.txCh1 = Boolean(ti.txCh1);
+                if (ti.txCh2 != null) appState.txCh2 = Boolean(ti.txCh2);
+                if (ti.txCh3 != null) appState.txCh3 = Boolean(ti.txCh3);
                 appState.coils = {};
                 appState.gradeResult = null;
                 appState.troubleshoot = { scenarioId: sc.id, savedWires: saved, selectedChoice: null, checked: false, isCorrect: false };
@@ -793,6 +827,9 @@ function onClick(ev) {
         if (c === 'timer') appState.timerDone = !appState.timerDone;
         if (c === 'door') appState.doorOpen = !appState.doorOpen;
         if (c === 'pir') appState.motionDetected = !appState.motionDetected;
+        if (c === 'tx1') appState.txCh1 = !appState.txCh1;
+        if (c === 'tx2') appState.txCh2 = !appState.txCh2;
+        if (c === 'tx3') appState.txCh3 = !appState.txCh3;
         renderApp();
         return;
     }

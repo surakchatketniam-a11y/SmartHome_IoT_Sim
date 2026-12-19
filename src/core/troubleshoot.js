@@ -131,6 +131,22 @@ var TROUBLESHOOT_SCENARIOS = [
         ],
         correctIndex: 1,
         explanation: 'CH2 ใช้ตรรกะ AND (ต้องทั้งมืด LDR และมีคนผ่าน PIR) เมื่อสาย PIR_OUT → D5 หลุด เงื่อนไขจึงไม่เป็นจริงและ CH2 ไม่ทำงาน'
+    },
+    {
+        id: 'ts_09_tx_neutral',
+        lessonId: 'smart_tx_3gang',
+        title: 'สวิตช์สัมผัส TX Gen2 ไฟสถานะปุ่มดับสนิท กดเปิดไฟไม่ติดทั้ง 3 ห้อง',
+        symptom: 'สับเบรกเกอร์เมนขึ้นแล้ว และสายขาออก L1/L2/L3 ต่อครบ แต่หน้าจอสัมผัส TX Gen2 ไม่มีไฟเลี้ยง กดเปิดแล้วหลอดไฟทั้ง 3 โซนไม่ติดเลย',
+        removeWire: { from: 'N', to: 'TX_N' },
+        testInputs: { powerOn: true, txCh1: true, txCh2: true, txCh3: true },
+        choices: [
+            'หลอดไฟ LED ทั้ง 3 ดวงขาดพร้อมกัน',
+            'ไม่ได้ต่อสาย Neutral (N → TX_N) เข้าไฟเลี้ยงสวิตช์ TX Gen2',
+            'ต้องต่อสายดิน DC 5V เพิ่มเข้ากับสวิตช์ผนัง',
+            'สวิตช์รองรับได้เฉพาะหลอดไฟ 1 ดวงเท่านั้น'
+        ],
+        correctIndex: 1,
+        explanation: 'SONOFF TX Gen2 เป็นสวิตช์อัจฉริยะแบบต้องใช้สาย Neutral (N IN) เพื่อเลี้ยงวงจรสัมผัสและโมดูล Matter หากสาย N → TX_N หลุด สวิตช์จะดับทั้งแผง'
     }
 ];
 

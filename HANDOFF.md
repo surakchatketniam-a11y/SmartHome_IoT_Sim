@@ -8,14 +8,14 @@
   - เทสต์ผ่าน **49/49** (`npm run check`)
   - **ข้อควรจำก่อนให้นักเรียนใช้จริง:** เปลี่ยน `TEACHER_MODE_DEFAULT` ใน `src/ui/app.js` จาก `true` → `false`
 
-- **`d:\www\SmartHome_IoT_Sim`** (เสร็จ **เฟส 1, 2 & 3** ครบ 8 บทเรียน `01–08`, push ขึ้น `origin/main` แล้ว: `https://github.com/surakchatketniam-a11y/SmartHome_IoT_Sim.git`)
+- **`d:\www\SmartHome_IoT_Sim`** (เสร็จ **เฟส 1, 2 & 3** ครบ 9 บทเรียน `01–09`, push ขึ้น `origin/main` แล้ว: `https://github.com/surakchatketniam-a11y/SmartHome_IoT_Sim.git`)
   - สถาปัตยกรรมเดียวกับ `MotorControl_Sim`: ไม่ใช้ ES modules (`var`/`function` ระดับบนสุด), `escapeHtml`, `node scripts/build.cjs`, `node --test`, Dark/Light mode, `prefers-reduced-motion`
   - มี **แปลนบ้านชั้นเดียวมาตรฐานประจำชุดฝึก** (`src/ui/floorplan_svg.js`, `viewBox="0 0 760 560"`): 2 ห้องนอน, 1 ห้องน้ำ, 1 ห้องนั่งเล่น, 1 ห้องครัว/ทานอาหาร, ลานซักล้าง, ที่จอดรถ, ระเบียงหน้าบ้าน, สวนรอบบ้าน + แสดงผลสดของอุปกรณ์ IoT ทุกบทเรียน (01–08)
   - **AC/DC Mixed Circuit Solver** ตรวจจับ `L-N Short`, `5V-GND Short`, **ป้องกันต่อไฟ 220VAC ข้ามเข้าฝั่ง DC/Arduino/ESP32**, รองรับโหลด DC (`alarmBuzzer`) และตรรกะ `AND` (`PIR + LDR`)
   - **เฟส 3 ครบแล้ว:** แอนิเมชันทิศทางกระแส/สัญญาณบนแผงต่อสาย, โหมดฝึกซ่อมบำรุง (Troubleshooting ครบ 8 บท), และห้องเครื่องมือ / รายการอุปกรณ์ (BOM Cart พร้อมคัดลอก & Export CSV)
   - มี `vercel.json` (`outputDirectory: "."`) พร้อม deploy บน Vercel
   - รันเซิร์ฟเวอร์ได้ที่ `npm run serve` (`http://localhost:8126`)
-  - เทสต์ผ่าน **11/11** (`npm run check`)
+  - เทสต์ผ่าน **12/12** (`npm run check`)
 
 ### มาตรฐานแปลนบ้านประจำชุดฝึก (ห้ามเปลี่ยนผังหลัก)
 ทุกบทเรียนต่อจากนี้ (09+) ใช้แปลนบ้านหลังเดียวกัน (`viewBox="0 0 760 560"`) และต่อยอดติดตั้งอุปกรณ์ตามห้องจริง:
@@ -41,6 +41,7 @@
 | 06 | `smart_security` | Intermediate | **ESP32 (5V DC)** + Magnetic Door + Gas MQ-2 + Buzzer + แจ้งเตือนบนแอป/แปลนบ้าน |
 | 07 | `smart_garden` | Intermediate | **ESP32 (5V DC)** + Soil Moisture + Relay Module → ปั๊มน้ำ/สปริงเกอร์โซนสวน |
 | 08 | `smart_hub` | Advanced | **ESP32 Hub** + DHT22 + PIR + LDR + Relay 2CH → แอร์ (CH1) + ไฟทางเดิน (CH2) |
+| 09 | `smart_tx_3gang` | Basic | **SONOFF TX Gen2 3-Gang (Matter)** (ต้องใช้สาย N) → ไฟห้องนั่งเล่น (L1), ห้องครัว (L2), ระเบียงหน้าบ้าน (L3) |
 
 ## 3. โครงสร้างไฟล์ `d:\www\SmartHome_IoT_Sim`
 - `scripts/build.cjs` — รวม 9 โมดูลเป็น `src/bundle.js` (ต้องเพิ่มไฟล์ใหม่ใน `sourceFiles`)

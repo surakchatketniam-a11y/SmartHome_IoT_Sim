@@ -25,6 +25,7 @@ function fpStepRow(x, y, count, dx, dy, w, h) {
 
 function renderFloorPlanSvg(lesson, sim, ui) {
     var livingLampOn = Boolean(sim.loadsOn && sim.loadsOn.livingLamp);
+    var kitchenLampOn = Boolean(sim.loadsOn && sim.loadsOn.kitchenLamp);
     var hallLampOn = Boolean(sim.loadsOn && sim.loadsOn.hallLamp);
     var livingAcOn = Boolean(sim.loadsOn && sim.loadsOn.livingAC);
     var livingFanOn = Boolean(sim.loadsOn && sim.loadsOn.livingFan);
@@ -158,6 +159,9 @@ function renderFloorPlanSvg(lesson, sim, ui) {
     if (livingLampOn) {
         out.push('<rect x="280" y="282" width="160" height="144" fill="#fef08a" fill-opacity="0.22"/>');
     }
+    if (kitchenLampOn) {
+        out.push('<rect x="384" y="118" width="226" height="164" fill="#fef08a" fill-opacity="0.22"/>');
+    }
     if (livingAcOn) {
         out.push('<rect x="280" y="282" width="160" height="144" fill="#38bdf8" fill-opacity="0.14"/>');
     }
@@ -282,6 +286,15 @@ function renderFloorPlanSvg(lesson, sim, ui) {
     }
     out.push('<circle cx="358" cy="356" r="12" class="fp-lamp' + (livingLampOn ? ' is-on' : '') + '"/>');
     out.push('<text x="358" y="359.5" text-anchor="middle" class="fp-lamp-icon">' + (livingLampOn ? 'ON' : '•') + '</text>');
+
+    // --- ห้องครัว / ทานอาหาร: โคมไฟเพดาน (บท 09 TX Gen2 L2) ---
+    if ((lesson.loads || []).some(function (ld) { return ld.id === 'kitchenLamp'; }) || kitchenLampOn) {
+        if (kitchenLampOn) {
+            out.push('<circle cx="530" cy="216" r="88" fill="url(#fpLampGlow)" class="fp-glow"/>');
+        }
+        out.push('<circle cx="530" cy="216" r="12" class="fp-lamp' + (kitchenLampOn ? ' is-on' : '') + '"/>');
+        out.push('<text x="530" y="219.5" text-anchor="middle" class="fp-lamp-icon">' + (kitchenLampOn ? 'ON' : '•') + '</text>');
+    }
 
     // --- ห้องนั่งเล่น: แอร์ติดผนัง + ลมเย็น ---
     if ((lesson.loads || []).some(function (ld) { return ld.id === 'livingAC'; }) || livingAcOn) {
