@@ -318,12 +318,33 @@ function renderLabHtml() {
           '<button type="button" class="close-btn" data-dismiss-notice="1" aria-label="ปิด">×</button></div>'
         : '';
 
+    var appRoomLabel = lesson.floorRoom === 'hall' ? 'โถงทางเดิน / หน้าบ้าน' : (lesson.floorRoom === 'garden' ? 'สวนรอบบ้าน' : 'ห้องนั่งเล่น');
+    var appOnline = Boolean(appState.powerOn && !sim.hasDanger);
     var appHtml = controls.appSwitch
-        ? '<div class="sub-box phone-box">' +
-            '<div class="phone-head"><span>แอปมือถือเสมือน (Smart App)</span><span class="mono">' + (appState.appSwitchOn ? 'ON' : 'OFF') + '</span></div>' +
-            '<button type="button" class="phone-toggle' + (appState.appSwitchOn ? ' is-on' : '') + '" data-ctrl="app"' + (!appState.powerOn ? ' disabled' : '') + '>' +
-                (appState.appSwitchOn ? 'กำลังเปิด (กดเพื่อปิด)' : 'ปิดอยู่ (กดเพื่อเปิดผ่านแอป)') +
-            '</button>' +
+        ? '<div class="phone-device">' +
+            '<div class="phone-bezel">' +
+                '<div class="phone-statusbar">' +
+                    '<span class="mono">19:10</span>' +
+                    '<span class="phone-notch" aria-hidden="true"></span>' +
+                    '<span class="phone-sys"><i class="ph-wifi' + (appOnline ? ' is-on' : '') + '"></i><i class="ph-bat"></i></span>' +
+                '</div>' +
+                '<div class="phone-screen">' +
+                    '<div class="ph-app-head">' +
+                        '<div><strong>SmartHome</strong><span>' + escapeHtml(appRoomLabel) + '</span></div>' +
+                        '<span class="ph-conn' + (appOnline ? ' is-on' : '') + '">' + (appOnline ? 'Wi-Fi Online' : 'Offline') + '</span>' +
+                    '</div>' +
+                    '<div class="ph-center">' +
+                        '<button type="button" class="ph-power-btn' + (appState.appSwitchOn && appOnline ? ' is-on' : '') + '" data-ctrl="app"' + (!appState.powerOn ? ' disabled' : '') + ' aria-pressed="' + Boolean(appState.appSwitchOn) + '" aria-label="เปิดปิดอุปกรณ์ผ่านแอป">' +
+                            '<svg viewBox="0 0 24 24" class="ph-power-ico" aria-hidden="true"><path d="M12 3v9M7.05 6.05a7 7 0 1 0 9.9 0"/></svg>' +
+                        '</button>' +
+                        '<div class="ph-state-text">' + (!appState.powerOn ? 'ไม่มีไฟเลี้ยง (Offline)' : (appState.appSwitchOn ? 'กำลังเปิด (ON)' : 'ปิดอยู่ (OFF)')) + '</div>' +
+                    '</div>' +
+                    '<div class="ph-device-tile' + (appState.appSwitchOn && appOnline ? ' is-on' : '') + '">' +
+                        '<div><strong>' + escapeHtml(lesson.shortTitle) + '</strong><span>' + escapeHtml(lesson.platform) + '</span></div>' +
+                        '<span class="ph-pill mono">' + (appState.appSwitchOn && appOnline ? 'ON' : 'OFF') + '</span>' +
+                    '</div>' +
+                '</div>' +
+            '</div>' +
           '</div>'
         : '';
 
@@ -442,9 +463,23 @@ function renderLabHtml() {
             '</div>' +
             '<div class="card">' +
                 '<h2>ควบคุม &amp; จำลองเซนเซอร์</h2>' +
-                '<button type="button" class="breaker-btn' + (appState.powerOn ? ' is-on' : '') + '" data-toggle-power="1">' +
-                    (appState.powerOn ? 'เบรกเกอร์เปิด: กำลังจ่ายไฟทดสอบ (กดเพื่อปิด)' : 'เบรกเกอร์ปิด: ปลอดภัยสำหรับต่อสาย (กดเพื่อเปิดทดสอบ)') +
-                '</button>' +
+                '<div class="mcb-panel' + (appState.powerOn ? ' is-on' : '') + (sim.hasDanger ? ' is-trip' : '') + '">' +
+                    '<button type="button" class="mcb-unit" data-toggle-power="1" aria-pressed="' + Boolean(appState.powerOn) + '" aria-label="สวิตช์เบรกเกอร์เมน 220VAC">' +
+                        '<span class="mcb-lugs" aria-hidden="true"><i></i><i></i></span>' +
+                        '<span class="mcb-body">' +
+                            '<span class="mcb-brand">MAIN MCB</span>' +
+                            '<span class="mcb-spec mono">C16 • 230V~</span>' +
+                            '<span class="mcb-win mono">' + (sim.hasDanger ? 'TRIP' : (appState.powerOn ? 'I · ON' : 'O · OFF')) + '</span>' +
+                            '<span class="mcb-slot" aria-hidden="true"><span class="mcb-lever"></span></span>' +
+                        '</span>' +
+                        '<span class="mcb-lugs" aria-hidden="true"><i></i><i></i></span>' +
+                    '</button>' +
+                    '<div class="mcb-info">' +
+                        '<div class="mcb-status-badge">' + (sim.hasDanger ? 'ตัดไฟฉุกเฉิน!' : (appState.powerOn ? 'กำลังจ่ายไฟทดสอบ' : 'ตัดไฟปลอดภัย')) + '</div>' +
+                        '<strong>' + (appState.powerOn ? 'เบรกเกอร์เมนเปิดอยู่ (I)' : 'เบรกเกอร์เมนปิดอยู่ (O)') + '</strong>' +
+                        '<span>' + (appState.powerOn ? 'คลิกก้านสวิตช์เพื่อสับลง (ตัดไฟก่อนแก้ไขสาย)' : 'คลิกก้านสวิตช์เพื่อสับขึ้นเริ่มจ่ายไฟทดสอบ') + '</span>' +
+                    '</div>' +
+                '</div>' +
                 selectorHtml + appHtml + timerHtml + tempHtml + ldrHtml + pirHtml + doorHtml + gasHtml + alertAppHtml + soilHtml +
             '</div>' +
         '</section>' +
