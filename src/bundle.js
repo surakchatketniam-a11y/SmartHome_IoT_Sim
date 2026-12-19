@@ -2237,6 +2237,36 @@ function renderLabHtml() {
         ? lesson.hints[Math.min(appState.hintStep - 1, lesson.hints.length - 1)]
         : 'คลิกขั้วต้นทาง → ปลายทางเพื่อเดินสาย หรือกด "ขอคำใบ้" เพื่อดูทีละขั้นตอน';
 
+    var mcbHtml = '<div class="mcb-panel' + (appState.powerOn ? ' is-on' : '') + (sim.hasDanger ? ' is-trip' : '') + '">' +
+        '<button type="button" class="mcb-unit" data-toggle-power="1" aria-pressed="' + Boolean(appState.powerOn) + '" aria-label="สวิตช์เบรกเกอร์เมน 220VAC">' +
+            '<span class="mcb-lugs" aria-hidden="true"><i></i><i></i></span>' +
+            '<span class="mcb-body">' +
+                '<span class="mcb-brand">MAIN MCB</span>' +
+                '<span class="mcb-spec mono">C16 • 230V~</span>' +
+                '<span class="mcb-win mono">' + (sim.hasDanger ? 'TRIP' : (appState.powerOn ? 'I · ON' : 'O · OFF')) + '</span>' +
+                '<span class="mcb-slot" aria-hidden="true"><span class="mcb-lever"></span></span>' +
+            '</span>' +
+            '<span class="mcb-lugs" aria-hidden="true"><i></i><i></i></span>' +
+        '</button>' +
+        '<div class="mcb-info">' +
+            '<div class="mcb-status-badge">' + (sim.hasDanger ? 'ตัดไฟฉุกเฉิน!' : (appState.powerOn ? 'กำลังจ่ายไฟทดสอบ' : 'ตัดไฟปลอดภัย')) + '</div>' +
+            '<strong>' + (appState.powerOn ? 'เบรกเกอร์เมนเปิดอยู่ (I)' : 'เบรกเกอร์เมนปิดอยู่ (O)') + '</strong>' +
+            '<span>' + (appState.powerOn ? 'คลิกก้านเพื่อสับลงก่อนแก้สาย' : 'คลิกก้านเพื่อสับขึ้นจ่ายไฟทดสอบ') + '</span>' +
+        '</div>' +
+    '</div>';
+
+    var auxSensorsHtml = timerHtml + tempHtml + ldrHtml + pirHtml + doorHtml + gasHtml + alertAppHtml + soilHtml;
+    var consoleHtml = appHtml
+        ? '<div class="ctrl-console has-phone">' +
+            '<div class="ctrl-col-hw">' + mcbHtml + selectorHtml + '</div>' +
+            '<div class="ctrl-col-phone">' + appHtml + '</div>' +
+          '</div>' +
+          (auxSensorsHtml ? '<div class="sensors-grid">' + auxSensorsHtml + '</div>' : '')
+        : '<div class="ctrl-console">' +
+            mcbHtml + selectorHtml +
+            (auxSensorsHtml ? '<div class="sensors-grid">' + auxSensorsHtml + '</div>' : '') +
+          '</div>';
+
     return '<header class="top-bar lab-bar">' +
         '<div class="lab-head-row">' +
             '<div class="lab-title-group">' +
@@ -2264,24 +2294,7 @@ function renderLabHtml() {
             '</div>' +
             '<div class="card">' +
                 '<h2>ควบคุม &amp; จำลองเซนเซอร์</h2>' +
-                '<div class="mcb-panel' + (appState.powerOn ? ' is-on' : '') + (sim.hasDanger ? ' is-trip' : '') + '">' +
-                    '<button type="button" class="mcb-unit" data-toggle-power="1" aria-pressed="' + Boolean(appState.powerOn) + '" aria-label="สวิตช์เบรกเกอร์เมน 220VAC">' +
-                        '<span class="mcb-lugs" aria-hidden="true"><i></i><i></i></span>' +
-                        '<span class="mcb-body">' +
-                            '<span class="mcb-brand">MAIN MCB</span>' +
-                            '<span class="mcb-spec mono">C16 • 230V~</span>' +
-                            '<span class="mcb-win mono">' + (sim.hasDanger ? 'TRIP' : (appState.powerOn ? 'I · ON' : 'O · OFF')) + '</span>' +
-                            '<span class="mcb-slot" aria-hidden="true"><span class="mcb-lever"></span></span>' +
-                        '</span>' +
-                        '<span class="mcb-lugs" aria-hidden="true"><i></i><i></i></span>' +
-                    '</button>' +
-                    '<div class="mcb-info">' +
-                        '<div class="mcb-status-badge">' + (sim.hasDanger ? 'ตัดไฟฉุกเฉิน!' : (appState.powerOn ? 'กำลังจ่ายไฟทดสอบ' : 'ตัดไฟปลอดภัย')) + '</div>' +
-                        '<strong>' + (appState.powerOn ? 'เบรกเกอร์เมนเปิดอยู่ (I)' : 'เบรกเกอร์เมนปิดอยู่ (O)') + '</strong>' +
-                        '<span>' + (appState.powerOn ? 'คลิกก้านสวิตช์เพื่อสับลง (ตัดไฟก่อนแก้ไขสาย)' : 'คลิกก้านสวิตช์เพื่อสับขึ้นเริ่มจ่ายไฟทดสอบ') + '</span>' +
-                    '</div>' +
-                '</div>' +
-                selectorHtml + appHtml + timerHtml + tempHtml + ldrHtml + pirHtml + doorHtml + gasHtml + alertAppHtml + soilHtml +
+                consoleHtml +
             '</div>' +
         '</section>' +
         '<section class="lab-right">' +

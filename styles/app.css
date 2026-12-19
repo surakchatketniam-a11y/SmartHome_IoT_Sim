@@ -94,9 +94,28 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); }
 .live-chip.is-on { border-color: var(--accent); color: var(--accent); }
 .live-chip.is-danger { border-color: var(--red); background: rgba(239, 68, 68, 0.18); color: var(--red); }
 
+/* Compact 2-Column Smart Control Console */
+.ctrl-console { display: flex; flex-direction: column; gap: 10px; }
+.ctrl-console.has-phone {
+    display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(216px, 0.82fr);
+    gap: 12px; align-items: stretch;
+}
+.ctrl-col-hw { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ctrl-col-hw .mcb-panel, .ctrl-col-hw .sel-panel { margin: 0; flex: 1; }
+.ctrl-col-phone { display: flex; align-items: stretch; min-width: 0; }
+.ctrl-col-phone .phone-device { margin: 0; width: 100%; align-items: stretch; }
+.ctrl-col-phone .phone-bezel { max-width: none; width: 100%; display: flex; flex-direction: column; }
+.ctrl-col-phone .phone-screen { flex: 1; justify-content: space-between; gap: 10px; }
+.sensors-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px; margin-top: 10px;
+}
+.ctrl-console > .sensors-grid { margin-top: 0; }
+.sensors-grid .sub-box { margin-top: 0; }
+
 /* Realistic 2P DIN-Rail MCB Breaker */
 .mcb-panel {
-    display: flex; align-items: center; gap: 16px; padding: 12px 14px; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 14px; padding: 10px 12px; margin-bottom: 0;
     border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2);
 }
 .mcb-panel.is-on { border-color: rgba(16, 185, 129, 0.55); background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), var(--surface-2)); }
@@ -225,7 +244,7 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); }
 
 /* Realistic 22mm 3-Position Rotary Selector Switch */
 .sel-panel {
-    display: flex; align-items: center; gap: 16px; padding: 12px 14px; margin-top: 8px;
+    display: flex; align-items: center; gap: 14px; padding: 10px 12px; margin-top: 0;
     border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2);
 }
 .sel-panel.mode-man { border-color: rgba(245, 158, 11, 0.55); background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), var(--surface-2)); }
@@ -509,4 +528,7 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); }
 
 @media (max-width: 1080px) {
     .hero-grid, .lab-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 580px) {
+    .ctrl-console.has-phone { grid-template-columns: 1fr; }
 }
