@@ -8,7 +8,7 @@
   - เทสต์ผ่าน **49/49** (`npm run check`)
   - **ข้อควรจำก่อนให้นักเรียนใช้จริง:** เปลี่ยน `TEACHER_MODE_DEFAULT` ใน `src/ui/app.js` จาก `true` → `false`
 
-- **`d:\www\SmartHome_IoT_Sim`** (เสร็จ **เฟส 1 & 2** ครบ 8 บทเรียน `01–08`, ยังไม่ได้ init git / commit)
+- **`d:\www\SmartHome_IoT_Sim`** (เสร็จ **เฟส 1 & 2** ครบ 8 บทเรียน `01–08`, push ขึ้น `origin/main` แล้ว: `https://github.com/surakchatketniam-a11y/SmartHome_IoT_Sim.git`)
   - สถาปัตยกรรมเดียวกับ `MotorControl_Sim`: ไม่ใช้ ES modules (`var`/`function` ระดับบนสุด), `escapeHtml`, `node scripts/build.cjs`, `node --test`, Dark/Light mode, `prefers-reduced-motion`
   - มี **แปลนบ้านภาพตัดมองจากด้านบน (Top-Down Floor Plan)** แสดงไฟเรืองแสง, แอร์พ่นลมเย็น, พัดลมหมุน, ประตูเปิด/ปิด, สัญญาณเตือนแก๊สรั่ว/ไซเรน, สปริงเกอร์รดน้ำโซนสวน, กลางวัน/กลางคืน, ตู้ควบคุม DB Panel และแถบเตือนอันตราย
   - **AC/DC Mixed Circuit Solver** ตรวจจับ `L-N Short`, `5V-GND Short`, **ป้องกันต่อไฟ 220VAC ข้ามเข้าฝั่ง DC/Arduino/ESP32**, รองรับโหลด DC (`alarmBuzzer`) และตรรกะ `AND` (`PIR + LDR`)
@@ -44,4 +44,3 @@
 1. **เฟส 3 — ฟีเจอร์ช่วยสอนเพิ่มเติม:**
    - เพิ่มแอนิเมชันทิศทางกระแส/สัญญาณบนแผงต่อสาย `SmartHome_IoT_Sim`
    - เพิ่มโหมดฝึกซ่อมบำรุง (Troubleshooting) และห้องเครื่องมือ (BOM Cart)
-   - Init git repository และเชื่อมขึ้น GitHub เมื่อต้องการ
