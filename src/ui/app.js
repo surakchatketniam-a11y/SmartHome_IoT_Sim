@@ -1,0 +1,600 @@
+// ==============================================================
+// SmartHome_IoT_Sim - UI: Interactive Smart Home Wiring Lab App
+// ==============================================================
+
+var STORAGE_KEY = 'smart_home_iot_sim_v1';
+
+function createEmptyWiresMap() {
+    var m = {};
+    for (var i = 0; i < LESSONS.length; i++) m[LESSONS[i].id] = [];
+    return m;
+}
+
+var appState = {
+    theme: 'dark',
+    view: 'home',
+    lessonId: LESSONS[0].id,
+    wiresByLesson: createEmptyWiresMap(),
+    passedLessons: {},
+    selectedTerminal: null,
+    selectedWireIndex: null,
+    guideLessonId: null,
+    wiringNotice: null,
+    gradeResult: null,
+    hintStep: 0,
+    powerOn: false,
+    appSwitchOn: false,
+    selectorMode: 'OFF',
+    timerDone: false,
+    temperature: 24,
+    tempThreshold: 28,
+    lux: 80,
+    doorOpen: false,
+    gasPpm: 80,
+    soilMoisture: 60,
+    motionDetected: false,
+    coils: {}
+};
+
+function currentLesson() {
+    return getLessonById(appState.lessonId);
+}
+
+function currentWires() {
+    var id = currentLesson().id;
+    if (!appState.wiresByLesson[id]) appState.wiresByLesson[id] = [];
+    return appState.wiresByLesson[id];
+}
+
+function setCurrentWires(list) {
+    appState.wiresByLesson[currentLesson().id] = list;
+}
+
+function wireExists(wires, a, b) {
+    return (wires || []).some(function (w) {
+        return (w.from === a && w.to === b) || (w.from === b && w.to === a);
+    });
+}
+
+function saveState() {
+    if (typeof localStorage === 'undefined') return;
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            schemaVersion: 1,
+            theme: appState.theme,
+            view: appState.view,
+            lessonId: appState.lessonId,
+            wiresByLesson: appState.wiresByLesson,
+            passedLessons: appState.passedLessons
+        }));
+    } catch (e) {}
+}
+
+function loadState() {
+    if (typeof localStorage === 'undefined') return;
+    try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        var d = JSON.parse(raw);
+        if (!d || typeof d !== 'object') return;
+        if (d.theme === 'dark' || d.theme === 'light') appState.theme = d.theme;
+        if (d.view === 'home' || d.view === 'lab') appState.view = d.view;
+        if (typeof d.lessonId === 'string' && getLessonById(d.lessonId).id === d.lessonId) appState.lessonId = d.lessonId;
+        if (d.wiresByLesson && typeof d.wiresByLesson === 'object') appState.wiresByLesson = Object.assign(createEmptyWiresMap(), d.wiresByLesson);
+        if (d.passedLessons && typeof d.passedLessons === 'object') appState.passedLessons = d.passedLessons;
+    } catch (e) {}
+}
+
+function evaluateNow() {
+    var lesson = currentLesson();
+    var sim = solveCircuit(lesson, currentWires(), {
+        powerOn: appState.powerOn,
+        appSwitchOn: appState.appSwitchOn,
+        selectorMode: appState.selectorMode,
+        timerDone: appState.timerDone,
+        temperature: appState.temperature,
+        tempThreshold: lesson.tempThreshold || appState.tempThreshold,
+        lux: appState.lux,
+        doorOpen: appState.doorOpen,
+        gasPpm: appState.gasPpm,
+        soilMoisture: appState.soilMoisture,
+        motionDetected: appState.motionDetected
+    }, appState.coils);
+    appState.coils = sim.coils;
+    return sim;
+}
+
+function switchLesson(id) {
+    var lesson = getLessonById(id);
+    appState.lessonId = id;
+    appState.view = 'lab';
+    appState.selectedTerminal = null;
+    appState.selectedWireIndex = null;
+    appState.wiringNotice = null;
+    appState.gradeResult = null;
+    appState.hintStep = 0;
+    appState.powerOn = false;
+    appState.appSwitchOn = false;
+    appState.selectorMode = 'OFF';
+    appState.timerDone = false;
+    appState.temperature = 24;
+    appState.tempThreshold = lesson.tempThreshold || 28;
+    appState.lux = 80;
+    appState.doorOpen = false;
+    appState.gasPpm = 80;
+    appState.soilMoisture = 60;
+    appState.motionDetected = false;
+    appState.coils = {};
+}
+
+function renderGuideModal() {
+    if (!appState.guideLessonId) return '';
+    var lesson = getLessonById(appState.guideLessonId);
+    var g = getLessonGuide(lesson.id);
+    if (!g) return '';
+    var partsHtml = g.keyParts.map(function (pt) {
+        return '<div class="guide-part"><strong>' + escapeHtml(pt.name) + '</strong><p>' + escapeHtml(pt.desc) + '</p></div>';
+    }).join('');
+    var stepsHtml = g.stepByStep.map(function (s, i) {
+        return '<li><span class="step-num mono">' + (i + 1) + '</span><span>' + escapeHtml(s) + '</span></li>';
+    }).join('');
+    return '<div class="modal-backdrop" data-close-guide="1" role="dialog" aria-modal="true">' +
+        '<div class="modal-box">' +
+            '<div class="modal-head">' +
+                '<div><span class="pill level">' + escapeHtml(lesson.level) + '</span><h3>บทที่ ' + escapeHtml(lesson.number) + ': ' + escapeHtml(lesson.title) + '</h3></div>' +
+                '<button type="button" class="close-btn" data-close-guide="1" aria-label="ปิด">×</button>' +
+            '</div>' +
+            '<div class="modal-body">' +
+                '<section class="guide-sec"><h4>1. วงจรนี้คืออะไร?</h4><p>' + escapeHtml(g.overview) + '</p></section>' +
+                '<section class="guide-sec is-accent"><h4>2. ทำไมต้องใช้วงจรนี้?</h4><p>' + escapeHtml(g.whyNeeded) + '</p></section>' +
+                '<section class="guide-sec"><h4>3. รู้จักอุปกรณ์สำคัญ</h4><div class="parts-grid">' + partsHtml + '</div></section>' +
+                '<section class="guide-sec"><h4>4. ลำดับการทำงานทีละขั้น</h4><ol class="steps-list">' + stepsHtml + '</ol></section>' +
+                '<section class="guide-sec is-warn"><h4>ข้อควรระวัง / จุดที่มักต่อผิด</h4><p>' + escapeHtml(g.safetyTip) + '</p></section>' +
+            '</div>' +
+            '<div class="modal-foot">' +
+                '<button type="button" class="btn-secondary" data-close-guide="1">ปิดหน้าต่าง</button>' +
+                '<button type="button" class="btn-primary" data-open-lesson="' + escapeHtml(lesson.id) + '">เริ่มฝึกต่อสายบทนี้ →</button>' +
+            '</div>' +
+        '</div>' +
+    '</div>';
+}
+
+function renderHomeHtml() {
+    var passedCount = LESSONS.filter(function (l) { return appState.passedLessons[l.id]; }).length;
+    var pct = Math.round((passedCount / LESSONS.length) * 100);
+    var cards = LESSONS.map(function (l) {
+        var passed = Boolean(appState.passedLessons[l.id]);
+        var wCount = (appState.wiresByLesson[l.id] || []).length;
+        return '<article class="home-card' + (passed ? ' is-passed' : '') + '">' +
+            '<div class="card-top">' +
+                '<div class="card-badges">' +
+                    '<span class="pill num mono">บทที่ ' + escapeHtml(l.number) + '</span>' +
+                    '<span class="pill level">' + escapeHtml(l.level) + '</span>' +
+                    '<span class="pill platform">' + escapeHtml(l.platform) + '</span>' +
+                '</div>' +
+                '<span class="status-tag' + (passed ? ' is-pass' : (wCount > 0 ? ' is-wip' : '')) + '">' +
+                    (passed ? '✓ ผ่านแล้ว' : (wCount > 0 ? 'ต่อไว้ ' + wCount + ' เส้น' : 'พร้อมฝึก')) +
+                '</span>' +
+            '</div>' +
+            '<h3>' + escapeHtml(l.title) + '</h3>' +
+            '<p>' + escapeHtml(l.description) + '</p>' +
+            '<div class="card-foot">' +
+                '<button type="button" class="btn-secondary" data-open-guide="' + escapeHtml(l.id) + '">อ่านความรู้พื้นฐาน</button>' +
+                '<button type="button" class="btn-primary" data-open-lesson="' + escapeHtml(l.id) + '">เข้าห้องฝึก + แปลนบ้าน →</button>' +
+            '</div>' +
+        '</article>';
+    }).join('');
+
+    return '<header class="top-bar">' +
+        '<div class="hero-grid">' +
+            '<div>' +
+                '<span class="eyebrow">SMART HOME &amp; IOT WIRING LAB</span>' +
+                '<h1>ชุดฝึกต่อวงจร IoT ระบบ Smart Home พร้อมแปลนบ้านเสมือนจริง</h1>' +
+                '<p class="subtitle">ไล่ระดับจาก Smart Relay 220VAC (Sonoff/Tuya + Timer + Temp + Magnetic + Selector) สู่ Arduino Uno และ ESP32</p>' +
+            '</div>' +
+            '<div class="hero-side">' +
+                '<button type="button" class="btn-secondary" data-toggle-theme="1">' + (appState.theme === 'dark' ? 'โหมดสว่าง (Light)' : 'โหมดมืด (Dark)') + '</button>' +
+                '<div class="progress-box">' +
+                    '<div class="progress-head"><span>ความก้าวหน้า</span><strong class="mono">' + passedCount + ' / ' + LESSONS.length + ' (' + pct + '%)</strong></div>' +
+                    '<progress max="100" value="' + pct + '"></progress>' +
+                '</div>' +
+            '</div>' +
+        '</div>' +
+    '</header>' +
+    '<main class="home-main">' +
+        '<div class="home-grid">' + cards + '</div>' +
+    '</main>';
+}
+
+function renderLabHtml() {
+    var lesson = currentLesson();
+    var wires = currentWires();
+    var sim = evaluateNow();
+    var controls = lesson.controls || {};
+    var idx = LESSONS.findIndex(function (l) { return l.id === lesson.id; });
+    var prev = idx > 0 ? LESSONS[idx - 1] : null;
+    var next = idx < LESSONS.length - 1 ? LESSONS[idx + 1] : null;
+
+    var selectOpts = LESSONS.map(function (l) {
+        return '<option value="' + escapeHtml(l.id) + '"' + (l.id === lesson.id ? ' selected' : '') + '>' +
+            escapeHtml((appState.passedLessons[l.id] ? '✓ ' : '') + l.number + '. ' + l.shortTitle + ' (' + l.level + ')') +
+        '</option>';
+    }).join('');
+
+    var noticeHtml = appState.wiringNotice
+        ? '<div class="notice is-' + escapeHtml(appState.wiringNotice.type) + '" role="alert"><span>' + escapeHtml(appState.wiringNotice.text) + '</span>' +
+          '<button type="button" class="close-btn" data-dismiss-notice="1" aria-label="ปิด">×</button></div>'
+        : '';
+
+    var appHtml = controls.appSwitch
+        ? '<div class="sub-box phone-box">' +
+            '<div class="phone-head"><span>แอปมือถือเสมือน (Smart App)</span><span class="mono">' + (appState.appSwitchOn ? 'ON' : 'OFF') + '</span></div>' +
+            '<button type="button" class="phone-toggle' + (appState.appSwitchOn ? ' is-on' : '') + '" data-ctrl="app"' + (!appState.powerOn ? ' disabled' : '') + '>' +
+                (appState.appSwitchOn ? 'กำลังเปิด (กดเพื่อปิด)' : 'ปิดอยู่ (กดเพื่อเปิดผ่านแอป)') +
+            '</button>' +
+          '</div>'
+        : '';
+
+    var selectorHtml = controls.selector
+        ? '<div class="sub-box">' +
+            '<div class="sub-head"><span>สวิตช์เลือกโหมด SE</span><span class="mono">' + escapeHtml(appState.selectorMode) + '</span></div>' +
+            '<div class="seg-row">' + ['MAN', 'OFF', 'AUTO'].map(function (m) {
+                return '<button type="button" class="seg-btn" data-selector="' + m + '" aria-pressed="' + (appState.selectorMode === m) + '">' + m + '</button>';
+            }).join('') + '</div>' +
+          '</div>'
+        : '';
+
+    var timerHtml = controls.timer
+        ? '<div class="sub-box">' +
+            '<div class="sub-head"><span>Timer T1 (จำลองนับเวลา)</span><span class="mono">' + (appState.timerDone ? 'ครบเวลา (ON)' : 'กำลังรอ') + '</span></div>' +
+            '<button type="button" class="btn-secondary full-btn" data-ctrl="timer"' + (!appState.powerOn ? ' disabled' : '') + '>' +
+                (appState.timerDone ? 'รีเซ็ต Timer เป็นกำลังนับ' : 'จำลอง Timer ครบเวลา (เปิดไฟ)') +
+            '</button>' +
+          '</div>'
+        : '';
+
+    var tempHtml = controls.tempSensor
+        ? '<div class="sub-box">' +
+            '<div class="sub-head"><span>Temp Sensor (ตั้ง ≥ ' + (lesson.tempThreshold || appState.tempThreshold) + '°C)</span><strong class="mono">' + appState.temperature + '°C</strong></div>' +
+            '<input type="range" min="18" max="38" step="1" value="' + appState.temperature + '" data-temp-slider="1">' +
+          '</div>'
+        : '';
+
+    var ldrHtml = controls.ldrSensor
+        ? '<div class="sub-box">' +
+            '<div class="sub-head"><span>LDR Sensor (≤ 30 Lux = มืด)</span><strong class="mono">' + appState.lux + ' Lux</strong></div>' +
+            '<input type="range" min="0" max="100" step="5" value="' + appState.lux + '" data-lux-slider="1">' +
+          '</div>'
+        : '';
+
+    var doorHtml = controls.doorSensor
+        ? '<div class="sub-box">' +
+            '<div class="sub-head"><span>Magnetic Door Switch</span><strong class="mono">' + (appState.doorOpen ? 'OPEN' : 'CLOSED') + '</strong></div>' +
+            '<button type="button" class="phone-toggle' + (appState.doorOpen ? ' is-alarm' : '') + '" data-ctrl="door">' +
+                (appState.doorOpen ? 'ประตูเปิดอยู่! (กดเพื่อปิดประตู)' : 'ประตูปิดปกติ (กดจำลองงัดเปิดประตู)') +
+            '</button>' +
+          '</div>'
+        : '';
+
+    var gasHtml = controls.gasSensor
+        ? '<div class="sub-box">' +
+            '<div class="sub-head"><span>Gas Sensor MQ-2 (≥ 300 ppm = รั่ว)</span><strong class="mono">' + appState.gasPpm + ' ppm</strong></div>' +
+            '<input type="range" min="0" max="600" step="20" value="' + appState.gasPpm + '" data-gas-slider="1">' +
+          '</div>'
+        : '';
+
+    var alertAppHtml = (controls.doorSensor || controls.gasSensor)
+        ? '<div class="sub-box phone-box' + (sim.loadsOn && sim.loadsOn.alarmBuzzer ? ' is-alarm' : '') + '">' +
+            '<div class="phone-head"><span>แจ้งเตือนแอป Smart Home</span><span class="mono">' + (sim.loadsOn && sim.loadsOn.alarmBuzzer ? 'ALERT!' : 'OK') + '</span></div>' +
+            '<div class="alert-status">' + (sim.loadsOn && sim.loadsOn.alarmBuzzer
+                ? ('แจ้งเตือนฉุกเฉิน: ' + (appState.doorOpen && appState.gasPpm >= 300 ? 'ประตูถูกเปิดและพบแก๊สรั่ว!' : (appState.doorOpen ? 'ประตูหน้าบ้านถูกเปิด!' : 'ตรวจพบแก๊สรั่ว ≥ 300 ppm!')))
+                : 'ระบบปกติ ไม่พบเหตุผิดปกติ') + '</div>' +
+          '</div>'
+        : '';
+
+    var soilHtml = controls.soilSensor
+        ? '<div class="sub-box">' +
+            '<div class="sub-head"><span>Soil Moisture (≤ 35% = ดินแห้ง)</span><strong class="mono">' + appState.soilMoisture + '%</strong></div>' +
+            '<input type="range" min="0" max="100" step="5" value="' + appState.soilMoisture + '" data-soil-slider="1">' +
+          '</div>'
+        : '';
+
+    var pirHtml = controls.pirSensor
+        ? '<div class="sub-box">' +
+            '<div class="sub-head"><span>PIR Motion Sensor</span><strong class="mono">' + (appState.motionDetected ? 'DETECTED' : 'IDLE') + '</strong></div>' +
+            '<button type="button" class="phone-toggle' + (appState.motionDetected ? ' is-on' : '') + '" data-ctrl="pir">' +
+                (appState.motionDetected ? 'พบคนเดินผ่าน (กดเพื่อหยุด)' : 'ไม่มีความเคลื่อนไหว (กดจำลองคนเดินผ่าน)') +
+            '</button>' +
+          '</div>'
+        : '';
+
+    var gradeHtml = '';
+    if (appState.gradeResult) {
+        var g = appState.gradeResult;
+        gradeHtml = '<div class="grade-box ' + (g.allPassed ? 'is-pass' : 'is-fail') + '">' +
+            '<h4>' + (g.allPassed ? '✓ ผ่านครบทุกเงื่อนไข! ระบบ Smart Home ทำงานถูกต้อง' : 'ผลการตรวจ (ยังมีจุดต้องแก้ไข)') + '</h4>' +
+            '<ul>' + g.checks.map(function (c) {
+                return '<li class="' + (c.pass ? 'pass' : 'fail') + '"><strong>' + (c.pass ? '[ผ่าน] ' : '[แก้] ') + escapeHtml(c.label) + '</strong><span>' + escapeHtml(c.detail) + '</span></li>';
+            }).join('') + '</ul>' +
+        '</div>';
+    }
+
+    var hintText = appState.hintStep > 0
+        ? lesson.hints[Math.min(appState.hintStep - 1, lesson.hints.length - 1)]
+        : 'คลิกขั้วต้นทาง → ปลายทางเพื่อเดินสาย หรือกด "ขอคำใบ้" เพื่อดูทีละขั้นตอน';
+
+    return '<header class="top-bar lab-bar">' +
+        '<div class="lab-head-row">' +
+            '<div class="lab-title-group">' +
+                '<button type="button" class="btn-secondary" data-go-home="1">← หน้าแรก</button>' +
+                '<div><h1>บทที่ ' + escapeHtml(lesson.number) + ': ' + escapeHtml(lesson.shortTitle) + '</h1><p class="subtitle">' + escapeHtml(lesson.platform) + '</p></div>' +
+            '</div>' +
+            '<div class="lab-nav-group">' +
+                '<button type="button" class="btn-secondary" data-open-lesson="' + escapeHtml(prev ? prev.id : '') + '"' + (!prev ? ' disabled' : '') + '>←</button>' +
+                '<select class="lesson-select" data-lesson-select="1">' + selectOpts + '</select>' +
+                '<button type="button" class="btn-secondary" data-open-lesson="' + escapeHtml(next ? next.id : '') + '"' + (!next ? ' disabled' : '') + '>→</button>' +
+                '<button type="button" class="btn-secondary" data-open-guide="' + escapeHtml(lesson.id) + '">ความรู้พื้นฐาน</button>' +
+                '<button type="button" class="btn-secondary" data-toggle-theme="1">' + (appState.theme === 'dark' ? 'สว่าง' : 'มืด') + '</button>' +
+            '</div>' +
+        '</div>' +
+    '</header>' +
+    '<main class="lab-grid">' +
+        '<section class="lab-left">' +
+            '<div class="card">' +
+                '<div class="card-title-row"><h2>แปลนบ้าน (ภาพตัดมองจากข้างบน)</h2>' +
+                '<span class="live-chip' + (sim.hasDanger ? ' is-danger' : (appState.powerOn ? ' is-on' : '')) + '">' +
+                    (sim.hasDanger ? 'อันตราย!' : (appState.powerOn ? 'กำลังจ่ายไฟทดสอบ' : 'ปิดเบรกเกอร์')) +
+                '</span></div>' +
+                renderFloorPlanSvg(lesson, sim, appState) +
+            '</div>' +
+            '<div class="card">' +
+                '<h2>ควบคุม &amp; จำลองเซนเซอร์</h2>' +
+                '<button type="button" class="breaker-btn' + (appState.powerOn ? ' is-on' : '') + '" data-toggle-power="1">' +
+                    (appState.powerOn ? 'เบรกเกอร์เปิด: กำลังจ่ายไฟทดสอบ (กดเพื่อปิด)' : 'เบรกเกอร์ปิด: ปลอดภัยสำหรับต่อสาย (กดเพื่อเปิดทดสอบ)') +
+                '</button>' +
+                selectorHtml + appHtml + timerHtml + tempHtml + ldrHtml + pirHtml + doorHtml + gasHtml + alertAppHtml + soilHtml +
+            '</div>' +
+        '</section>' +
+        '<section class="lab-right">' +
+            '<div class="card">' +
+                '<div class="card-title-row">' +
+                    '<h2>แผงฝึกต่อสาย (' + wires.length + ' เส้น' + (appState.selectedTerminal ? ' · กำลังต่อจาก ' + escapeHtml(appState.selectedTerminal) : '') + ')</h2>' +
+                    '<div class="wire-actions">' +
+                        (appState.selectedWireIndex !== null ? '<button type="button" class="btn-danger" data-action="delete-wire">ลบสายที่เลือก</button>' : '') +
+                        '<button type="button" class="btn-primary" data-action="grade">ตรวจวงจรอัตโนมัติ</button>' +
+                        '<button type="button" class="btn-secondary" data-action="hint">คำใบ้ (' + appState.hintStep + '/' + lesson.hints.length + ')</button>' +
+                        '<button type="button" class="btn-secondary" data-action="autowire">เฉลยสาย</button>' +
+                        '<button type="button" class="btn-secondary" data-action="clear">ล้างสาย</button>' +
+                    '</div>' +
+                '</div>' +
+                noticeHtml +
+                '<div class="wb-wrap">' + renderWorkbenchSvg(lesson, wires, sim, appState) + '</div>' +
+                '<div class="legend-row">' +
+                    '<span><i class="sw sw-ac-live"></i>AC 220V (L)</span>' +
+                    '<span><i class="sw sw-ac-n"></i>AC Neutral (N)</span>' +
+                    '<span><i class="sw sw-dc-vcc"></i>DC 5V</span>' +
+                    '<span><i class="sw sw-dc-gnd"></i>DC GND</span>' +
+                    '<span><i class="sw sw-sig"></i>Signal</span>' +
+                '</div>' +
+                '<div class="hint-box"><strong>คำแนะนำ:</strong> ' + escapeHtml(hintText) + '</div>' +
+                gradeHtml +
+            '</div>' +
+        '</section>' +
+    '</main>';
+}
+
+function renderAppHtml() {
+    var inner = appState.view === 'home' ? renderHomeHtml() : renderLabHtml();
+    return '<div class="shell" data-theme="' + escapeHtml(appState.theme) + '">' + inner + renderGuideModal() + '</div>';
+}
+
+function renderApp() {
+    if (typeof document === 'undefined') return;
+    document.documentElement.setAttribute('data-theme', appState.theme);
+    saveState();
+    var root = document.getElementById('app');
+    if (root) root.innerHTML = renderAppHtml();
+}
+
+function handleTerminalClick(termId) {
+    appState.selectedWireIndex = null;
+    if (!appState.selectedTerminal) {
+        appState.selectedTerminal = termId;
+        renderApp();
+        return;
+    }
+    if (appState.selectedTerminal === termId) {
+        appState.selectedTerminal = null;
+        appState.wiringNotice = { type: 'info', text: 'ยกเลิกการเลือกขั้ว ' + termId + ' (ต่อขั้วเข้าตัวเองไม่ได้)' };
+        renderApp();
+        return;
+    }
+    var lesson = currentLesson();
+    var wires = currentWires().slice();
+    if (!wireExists(wires, appState.selectedTerminal, termId)) {
+        var tA = findTerminal(lesson, appState.selectedTerminal);
+        var tB = findTerminal(lesson, termId);
+        wires.push({ from: appState.selectedTerminal, to: termId, kind: inferWireKind(tA, tB) });
+        setCurrentWires(wires);
+        appState.wiringNotice = null;
+        appState.gradeResult = null;
+    } else {
+        appState.wiringNotice = { type: 'warn', text: 'มีสายเชื่อม ' + appState.selectedTerminal + ' ↔ ' + termId + ' อยู่แล้ว' };
+    }
+    appState.selectedTerminal = null;
+    renderApp();
+}
+
+function onClick(ev) {
+    var target = ev.target;
+    if (!target || !target.closest) return;
+
+    var term = target.closest('[data-term]');
+    if (term) { handleTerminalClick(term.getAttribute('data-term')); return; }
+
+    var wireG = target.closest('[data-select-wire]');
+    if (wireG) {
+        appState.selectedWireIndex = Number(wireG.getAttribute('data-select-wire'));
+        appState.selectedTerminal = null;
+        renderApp();
+        return;
+    }
+
+    if (target.closest('[data-clear-sel]')) {
+        appState.selectedTerminal = null;
+        appState.selectedWireIndex = null;
+        renderApp();
+        return;
+    }
+
+    if (target.closest('[data-toggle-theme]')) {
+        appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+        renderApp();
+        return;
+    }
+
+    if (target.closest('[data-go-home]')) {
+        appState.view = 'home';
+        appState.powerOn = false;
+        appState.coils = {};
+        renderApp();
+        return;
+    }
+
+    var guideBtn = target.closest('[data-open-guide]');
+    if (guideBtn) {
+        appState.guideLessonId = guideBtn.getAttribute('data-open-guide');
+        renderApp();
+        return;
+    }
+
+    var openBtn = target.closest('[data-open-lesson]');
+    if (openBtn && openBtn.getAttribute('data-open-lesson')) {
+        appState.guideLessonId = null;
+        switchLesson(openBtn.getAttribute('data-open-lesson'));
+        renderApp();
+        return;
+    }
+
+    if (target.matches('[data-close-guide]') || target.closest('.close-btn[data-close-guide]') || target.closest('.modal-foot [data-close-guide]')) {
+        appState.guideLessonId = null;
+        renderApp();
+        return;
+    }
+
+    if (target.closest('[data-dismiss-notice]')) {
+        appState.wiringNotice = null;
+        renderApp();
+        return;
+    }
+
+    if (target.closest('[data-toggle-power]')) {
+        if (!appState.powerOn) {
+            var test = solveCircuit(currentLesson(), currentWires(), { powerOn: true, selectorMode: appState.selectorMode }, {});
+            if (test.hasDanger) {
+                appState.powerOn = false;
+                appState.wiringNotice = {
+                    type: 'danger',
+                    text: test.crossDomainDanger
+                        ? 'เบรกเกอร์ตัดอัตโนมัติ! อันตราย: พบการต่อไฟ 220VAC เข้าฝั่ง DC/Arduino'
+                        : (test.shortCircuitAC ? 'เบรกเกอร์ตัดอัตโนมัติ! ตรวจพบการลัดวงจร L ชน N' : 'เบรกเกอร์ตัดอัตโนมัติ! ตรวจพบการลัดวงจร 5V ชน GND')
+                };
+                renderApp();
+                return;
+            }
+            appState.powerOn = true;
+            appState.wiringNotice = null;
+        } else {
+            appState.powerOn = false;
+            appState.coils = {};
+            appState.timerDone = false;
+        }
+        renderApp();
+        return;
+    }
+
+    var selBtn = target.closest('[data-selector]');
+    if (selBtn) {
+        appState.selectorMode = selBtn.getAttribute('data-selector');
+        if (appState.selectorMode !== 'AUTO') appState.timerDone = false;
+        renderApp();
+        return;
+    }
+
+    var ctrlBtn = target.closest('[data-ctrl]');
+    if (ctrlBtn) {
+        var c = ctrlBtn.getAttribute('data-ctrl');
+        if (c === 'app') appState.appSwitchOn = !appState.appSwitchOn;
+        if (c === 'timer') appState.timerDone = !appState.timerDone;
+        if (c === 'door') appState.doorOpen = !appState.doorOpen;
+        if (c === 'pir') appState.motionDetected = !appState.motionDetected;
+        renderApp();
+        return;
+    }
+
+    var actBtn = target.closest('[data-action]');
+    if (actBtn) {
+        var a = actBtn.getAttribute('data-action');
+        var l = currentLesson();
+        if (a === 'grade') {
+            var res = gradeWiring(l, currentWires());
+            appState.gradeResult = res;
+            if (res.allPassed) appState.passedLessons[l.id] = true;
+        } else if (a === 'hint') {
+            appState.hintStep = Math.min(l.hints.length, appState.hintStep + 1);
+        } else if (a === 'autowire') {
+            setCurrentWires(l.solutionWires.map(function (w) { return Object.assign({}, w); }));
+            appState.gradeResult = null;
+            appState.wiringNotice = null;
+        } else if (a === 'clear') {
+            setCurrentWires([]);
+            appState.powerOn = false;
+            appState.coils = {};
+            appState.gradeResult = null;
+            appState.selectedTerminal = null;
+            appState.selectedWireIndex = null;
+        } else if (a === 'delete-wire' && appState.selectedWireIndex !== null) {
+            var nw = currentWires().slice();
+            nw.splice(appState.selectedWireIndex, 1);
+            setCurrentWires(nw);
+            appState.selectedWireIndex = null;
+            appState.gradeResult = null;
+        }
+        renderApp();
+    }
+}
+
+function onInput(ev) {
+    var t = ev.target;
+    if (!t) return;
+    if (t.matches && t.matches('[data-temp-slider]')) {
+        appState.temperature = Number(t.value) || 24;
+        renderApp();
+    } else if (t.matches && t.matches('[data-lux-slider]')) {
+        appState.lux = Number(t.value);
+        renderApp();
+    } else if (t.matches && t.matches('[data-gas-slider]')) {
+        appState.gasPpm = Number(t.value);
+        renderApp();
+    } else if (t.matches && t.matches('[data-soil-slider]')) {
+        appState.soilMoisture = Number(t.value);
+        renderApp();
+    }
+}
+
+function onChange(ev) {
+    var t = ev.target;
+    if (t && t.matches && t.matches('[data-lesson-select]')) {
+        switchLesson(t.value);
+        renderApp();
+    }
+}
+
+if (typeof document !== 'undefined') {
+    loadState();
+    document.addEventListener('click', onClick);
+    document.addEventListener('input', onInput);
+    document.addEventListener('change', onChange);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderApp);
+    else renderApp();
+}

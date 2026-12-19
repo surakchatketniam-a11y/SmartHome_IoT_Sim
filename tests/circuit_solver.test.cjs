@@ -1,0 +1,168 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+function loadSim() {
+    const bundlePath = path.join(__dirname, '..', 'src', 'bundle.js');
+    const code = fs.readFileSync(bundlePath, 'utf8');
+    const ctx = { console };
+    vm.createContext(ctx);
+    vm.runInContext(code, ctx, { filename: bundlePath });
+    return ctx;
+}
+
+const sim = loadSim();
+const plain = (x) => JSON.parse(JSON.stringify(x));
+
+test('ทุกบทเรียน (01-08): สายเฉลยผ่านเกณฑ์ตรวจวงจร 100% และมีคู่มือความรู้พื้นฐานครบ', () => {
+    assert.equal(plain(sim.LESSONS).length, 8);
+    for (const lesson of plain(sim.LESSONS)) {
+        const res = plain(sim.gradeWiring(lesson, lesson.solutionWires));
+        assert.equal(res.allPassed, true, lesson.id + ': ' + JSON.stringify(res.checks));
+        const guide = plain(sim.getLessonGuide(lesson.id));
+        assert.ok(guide && guide.overview && guide.keyParts.length >= 2 && guide.stepByStep.length >= 3, lesson.id + ' guide');
+    }
+});
+
+test('Safety Checks: ตรวจจับ L-N Short, 5V-GND Short และต่อ 220VAC ข้ามเข้า Arduino', () => {
+    const ac = plain(sim.getLessonById('smart_lamp'));
+    const shortAC = plain(sim.solveCircuit(ac, [{ from: 'L', to: 'N' }], { powerOn: true }, {}));
+    assert.equal(shortAC.shortCircuitAC, true);
+    assert.equal(shortAC.hasDanger, true);
+
+    const mix = plain(sim.getLessonById('smart_fan_auto'));
+    const shortDC = plain(sim.solveCircuit(mix, [{ from: 'V5', to: 'GND' }], { powerOn: true }, {}));
+    assert.equal(shortDC.shortCircuitDC, true);
+    assert.equal(shortDC.hasDanger, true);
+
+    const cross = plain(sim.solveCircuit(mix, [{ from: 'L', to: 'MCU_5V' }], { powerOn: true }, {}));
+    assert.equal(cross.crossDomainDanger, true);
+    assert.equal(cross.hasDanger, true);
+});
+
+test('Smart AC + Magnetic (บทที่ 03): โหมด MAN สั่งผ่านแอป และโหมด AUTO สั่งเปิดแอร์เมื่ออุณหภูมิสูงเกินเกณฑ์', () => {
+    const l = plain(sim.getLessonById('smart_ac_mag'));
+    const w = l.solutionWires;
+
+    const manOff = plain(sim.solveCircuit(l, w, { powerOn: true, selectorMode: 'MAN', appSwitchOn: false, temperature: 24, tempThreshold: 28 }, {}));
+    assert.equal(manOff.loadsOn.livingAC, false);
+    const manOn = plain(sim.solveCircuit(l, w, { powerOn: true, selectorMode: 'MAN', appSwitchOn: true, temperature: 24, tempThreshold: 28 }, manOff.coils));
+    assert.equal(manOn.coils.K1, true);
+    assert.equal(manOn.loadsOn.livingAC, true);
+
+    const autoCool = plain(sim.solveCircuit(l, w, { powerOn: true, selectorMode: 'AUTO', appSwitchOn: false, temperature: 25, tempThreshold: 28 }, {}));
+    assert.equal(autoCool.loadsOn.livingAC, false);
+    const autoHot = plain(sim.solveCircuit(l, w, { powerOn: true, selectorMode: 'AUTO', appSwitchOn: false, temperature: 30, tempThreshold: 28 }, autoCool.coils));
+    assert.equal(autoHot.coils.K1, true);
+    assert.equal(autoHot.loadsOn.livingAC, true);
+});
+
+test('Arduino + LDR (บทที่ 04): กลางวันดับ, กลางคืนเปิดไฟทางเดิน 220VAC และเรนเดอร์แปลนบ้าน + Modal ได้', () => {
+    const l = plain(sim.getLessonById('smart_fan_auto'));
+    const day = plain(sim.solveCircuit(l, l.solutionWires, { powerOn: true, lux: 80 }, {}));
+    assert.equal(day.loadsOn.hallLamp, false);
+    const night = plain(sim.solveCircuit(l, l.solutionWires, { powerOn: true, lux: 10 }, day.coils));
+    assert.equal(night.coils.MOD1, true);
+    assert.equal(night.loadsOn.hallLamp, true);
+
+    // Top-Down Floor Plan SVG & Home/Lab UI
+    sim.appState.view = 'home';
+    const homeHtml = sim.renderAppHtml();
+    assert.match(homeHtml, /อ่านความรู้พื้นฐาน/);
+
+    sim.switchLesson('smart_ac_mag');
+    sim.appState.wiresByLesson.smart_ac_mag = plain(sim.getLessonById('smart_ac_mag')).solutionWires;
+    sim.appState.powerOn = true;
+    sim.appState.selectorMode = 'AUTO';
+    sim.appState.temperature = 32;
+    const labHtml = sim.renderAppHtml();
+    assert.match(labHtml, /fp-svg/);
+    assert.match(labHtml, /AC ON/);
+    assert.match(labHtml, /fp-cool-wave/);
+});
+
+test('DHT22 Fan (บทที่ 05): อุณหภูมิปกติพัดลมดับ, ร้อน >= 30°C เปิดพัดลม 220VAC และเรนเดอร์ใบพัด', () => {
+    const l = plain(sim.getLessonById('smart_dht_fan'));
+    const cool = plain(sim.solveCircuit(l, l.solutionWires, { powerOn: true, temperature: 25, tempThreshold: 30 }, {}));
+    assert.equal(cool.loadsOn.livingFan, false);
+    const hot = plain(sim.solveCircuit(l, l.solutionWires, { powerOn: true, temperature: 32, tempThreshold: 30 }, cool.coils));
+    assert.equal(hot.coils.MOD1, true);
+    assert.equal(hot.loadsOn.livingFan, true);
+
+    sim.switchLesson('smart_dht_fan');
+    sim.appState.wiresByLesson.smart_dht_fan = l.solutionWires;
+    sim.appState.powerOn = true;
+    sim.appState.temperature = 32;
+    const html = sim.renderAppHtml();
+    assert.match(html, /FAN ON/);
+    assert.match(html, /fp-fan-blades/);
+});
+
+test('ESP32 Security (บทที่ 06): ประตูเปิดหรือแก๊สรั่วสั่ง Buzzer ดัง และแจ้งเตือนบนแปลนบ้าน/แอป', () => {
+    const l = plain(sim.getLessonById('smart_security'));
+    const safe = plain(sim.solveCircuit(l, l.solutionWires, { powerOn: true, doorOpen: false, gasPpm: 80 }, {}));
+    assert.equal(safe.loadsOn.alarmBuzzer, false);
+
+    const door = plain(sim.solveCircuit(l, l.solutionWires, { powerOn: true, doorOpen: true, gasPpm: 80 }, safe.coils));
+    assert.equal(door.loadsOn.alarmBuzzer, true);
+
+    const gas = plain(sim.solveCircuit(l, l.solutionWires, { powerOn: true, doorOpen: false, gasPpm: 420 }, safe.coils));
+    assert.equal(gas.loadsOn.alarmBuzzer, true);
+
+    sim.switchLesson('smart_security');
+    sim.appState.wiresByLesson.smart_security = l.solutionWires;
+    sim.appState.powerOn = true;
+    sim.appState.doorOpen = true;
+    const html = sim.renderAppHtml();
+    assert.match(html, /ไซเรนดัง!/);
+    assert.match(html, /ประตูหน้าบ้านถูกเปิด!/);
+});
+
+test('ESP32 Garden (บทที่ 07): ดินชื้นปั๊มดับ, ดินแห้ง <= 35% เปิดสปริงเกอร์โซนสวน', () => {
+    const l = plain(sim.getLessonById('smart_garden'));
+    const wet = plain(sim.solveCircuit(l, l.solutionWires, { powerOn: true, soilMoisture: 70 }, {}));
+    assert.equal(wet.loadsOn.gardenPump, false);
+    const dry = plain(sim.solveCircuit(l, l.solutionWires, { powerOn: true, soilMoisture: 25 }, wet.coils));
+    assert.equal(dry.coils.MOD1, true);
+    assert.equal(dry.loadsOn.gardenPump, true);
+
+    sim.switchLesson('smart_garden');
+    sim.appState.wiresByLesson.smart_garden = l.solutionWires;
+    sim.appState.powerOn = true;
+    sim.appState.soilMoisture = 25;
+    const html = sim.renderAppHtml();
+    assert.match(html, /สปริงเกอร์ ON/);
+    assert.match(html, /fp-water-arc/);
+});
+
+test('Smart Home Hub (บทที่ 08): CH1 แอร์ทำงานตาม DHT22, CH2 ไฟทางเดินต้องมืด AND มีคนผ่าน (PIR)', () => {
+    const l = plain(sim.getLessonById('smart_hub'));
+    const w = l.solutionWires;
+    const base = plain(sim.solveCircuit(l, w, { powerOn: true, temperature: 24, tempThreshold: 28, lux: 80, motionDetected: false }, {}));
+    assert.equal(base.loadsOn.livingAC, false);
+    assert.equal(base.loadsOn.hallLamp, false);
+
+    const hotOnly = plain(sim.solveCircuit(l, w, { powerOn: true, temperature: 31, tempThreshold: 28, lux: 80, motionDetected: false }, base.coils));
+    assert.equal(hotOnly.loadsOn.livingAC, true);
+    assert.equal(hotOnly.loadsOn.hallLamp, false);
+
+    const darkNoMove = plain(sim.solveCircuit(l, w, { powerOn: true, temperature: 24, tempThreshold: 28, lux: 10, motionDetected: false }, base.coils));
+    assert.equal(darkNoMove.loadsOn.hallLamp, false);
+
+    const dayMove = plain(sim.solveCircuit(l, w, { powerOn: true, temperature: 24, tempThreshold: 28, lux: 80, motionDetected: true }, base.coils));
+    assert.equal(dayMove.loadsOn.hallLamp, false);
+
+    const darkMove = plain(sim.solveCircuit(l, w, { powerOn: true, temperature: 24, tempThreshold: 28, lux: 10, motionDetected: true }, base.coils));
+    assert.equal(darkMove.loadsOn.hallLamp, true);
+
+    // ถ้าดึงสาย LDR หรือ PIR ออก ไฟทางเดินต้องไม่ติด
+    const noPir = w.filter((x) => !(x.from === 'PIR_OUT' && x.to === 'MCU_D5'));
+    const broken = plain(sim.solveCircuit(l, noPir, { powerOn: true, temperature: 24, tempThreshold: 28, lux: 10, motionDetected: true }, {}));
+    assert.equal(broken.loadsOn.hallLamp, false);
+
+    // ตรวจการต่อ 220VAC ข้ามเข้าฝั่ง DC ของ Relay 2CH
+    const cross = plain(sim.solveCircuit(l, [{ from: 'L', to: 'MOD_IN1' }], { powerOn: true }, {}));
+    assert.equal(cross.crossDomainDanger, true);
+});
