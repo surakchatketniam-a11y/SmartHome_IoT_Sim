@@ -348,12 +348,32 @@ function renderLabHtml() {
           '</div>'
         : '';
 
+    var selMode = appState.selectorMode || 'OFF';
+    var selAngle = selMode === 'MAN' ? -45 : (selMode === 'AUTO' ? 45 : 0);
+    var selDesc = selMode === 'MAN' ? 'สั่งเปิด-ปิดเองผ่านแอป (MAN)' : (selMode === 'AUTO' ? 'ทำงานอัตโนมัติตามเซนเซอร์/Timer (AUTO)' : 'ตัดวงจรควบคุม (OFF)');
     var selectorHtml = controls.selector
-        ? '<div class="sub-box">' +
-            '<div class="sub-head"><span>สวิตช์เลือกโหมด SE</span><span class="mono">' + escapeHtml(appState.selectorMode) + '</span></div>' +
-            '<div class="seg-row">' + ['MAN', 'OFF', 'AUTO'].map(function (m) {
-                return '<button type="button" class="seg-btn" data-selector="' + m + '" aria-pressed="' + (appState.selectorMode === m) + '">' + m + '</button>';
-            }).join('') + '</div>' +
+        ? '<div class="sel-panel mode-' + escapeHtml(selMode.toLowerCase()) + '">' +
+            '<div class="sel-plate">' +
+                '<div class="sel-marks" aria-hidden="true">' +
+                    '<span class="mk-man' + (selMode === 'MAN' ? ' is-active' : '') + '">MAN</span>' +
+                    '<span class="mk-off' + (selMode === 'OFF' ? ' is-active' : '') + '">OFF</span>' +
+                    '<span class="mk-auto' + (selMode === 'AUTO' ? ' is-active' : '') + '">AUTO</span>' +
+                '</div>' +
+                '<div class="sel-bezel" role="group" aria-label="สวิตช์เลือกโหมด SE">' +
+                    '<div class="sel-knob" style="transform: rotate(' + selAngle + 'deg)">' +
+                        '<span class="sel-bar"><i class="sel-tip"></i></span>' +
+                    '</div>' +
+                '</div>' +
+                '<span class="sel-tag mono">SE • 3-POS</span>' +
+            '</div>' +
+            '<div class="sel-info">' +
+                '<div class="sel-status-badge mono">SE: ' + escapeHtml(selMode) + '</div>' +
+                '<strong>สวิตช์เลือกโหมด (Selector)</strong>' +
+                '<span class="sel-desc">' + escapeHtml(selDesc) + '</span>' +
+                '<div class="seg-row sel-seg">' + ['MAN', 'OFF', 'AUTO'].map(function (m) {
+                    return '<button type="button" class="seg-btn" data-selector="' + m + '" aria-pressed="' + (selMode === m) + '">' + m + '</button>';
+                }).join('') + '</div>' +
+            '</div>' +
           '</div>'
         : '';
 
