@@ -26,7 +26,17 @@ var BOM_CATALOG = {
     load_buzzer: { name: 'Active Buzzer 5V', spec: 'เสียงเตือนภัยต่อเนื่อง 85dB', domain: 'DC 5V', estPrice: 25, note: 'ต่อขั้ว + / - ให้ถูกฝั่ง' },
     relay_module: { name: '5V Relay Module (1-Channel)', spec: 'Coil 5V / Contact 250VAC 10A', domain: 'DC ↔ AC', estPrice: 45, note: 'แยกฝั่ง DC/AC เพื่อความปลอดภัย' },
     relay_module_2ch: { name: '5V Relay Module (2-Channel)', spec: 'Coil 5V / 2x Contact 250VAC 10A', domain: 'DC ↔ AC', estPrice: 75, note: 'แยกคุม CH1 (แอร์) และ CH2 (ไฟ)' },
-    tx_switch_3g: { name: 'SONOFF TX Gen2 (3-Gang Matter)', spec: '100-240VAC 10A/gang (รวม 16A) PC+Glass', domain: 'AC 220V', estPrice: 690, note: 'ขนาด 120×74mm ต้องเดินสาย Neutral (N)' }
+    tx_switch_3g: { name: 'SONOFF TX Gen2 (3-Gang Matter)', spec: '100-240VAC 10A/gang (รวม 16A) PC+Glass', domain: 'AC 220V', estPrice: 690, note: 'ขนาด 120×74mm ต้องเดินสาย Neutral (N)' },
+    minir4: { name: 'SONOFF MINIR4 (MINI Extreme)', spec: 'Wi-Fi 10A • รองรับ S1/S2 Dry Contact', domain: 'AC 220V', estPrice: 320, note: 'ซ่อนหลังสวิตช์ผนังเดิมได้' },
+    wall_switch: { name: 'สวิตช์ผนังแบบกดติด-กดดับ', spec: '1-Gang Mechanical Wall Switch', domain: 'AC 220V', estPrice: 65, note: 'ต่อเข้าขั้ว S1/S2 ของ MINIR4' },
+    curtain_switch: { name: 'Tuya Smart Curtain Switch', spec: 'Wi-Fi/Zigbee OPEN/STOP/CLOSE 220VAC', domain: 'AC 220V', estPrice: 550, note: 'สำหรับมอเตอร์ม่าน 3 สาย' },
+    load_curtain: { name: 'มอเตอร์ม่านไฟฟ้า', spec: '220VAC Tubular Motor (OPEN/CLOSE/N)', domain: 'AC 220V', estPrice: 1450, note: 'ติดตั้งบริเวณหน้าต่างห้องนอน 2' },
+    powr320d: { name: 'SONOFF POWR320D (20A)', spec: '20A Power Monitoring LCD (L&N Out)', domain: 'AC 220V', estPrice: 650, note: 'วัดกำลังไฟสดสำหรับโหลดหนัก' },
+    load_heater: { name: 'เครื่องทำน้ำอุ่นห้องน้ำ (โหลดจำลอง)', spec: '220VAC 3,500W (~15.9A)', domain: 'AC 220V', estPrice: 0, note: 'ติดตั้งร่วมกับ RCBO กันดูด' },
+    smart_plug: { name: 'Tuya Smart Plug 16A + Leak Sensor', spec: 'Wi-Fi/Zigbee 16A + Water Leak Probe', domain: 'AC 220V', estPrice: 490, note: 'ตั้งฉากตัดไฟอัตโนมัติเมื่อน้ำรั่ว' },
+    load_washer: { name: 'เครื่องซักผ้า (โหลดจำลอง)', spec: '220VAC 10A โซนลานซักล้าง', domain: 'AC 220V', estPrice: 0, note: 'โหลดจริงภายในบ้าน' },
+    smart_relay_2ch: { name: 'SONOFF Dual Smart Relay (2-CH)', spec: 'Wi-Fi 220VAC 2x Output (O1/O2)', domain: 'AC 220V', estPrice: 420, note: 'แยกคุมไฟโรงรถและประตูรั้ว' },
+    load_gate: { name: 'มอเตอร์ประตูรั้วไฟฟ้า (โหลดจำลอง)', spec: '220VAC Auto Gate Motor', domain: 'AC 220V', estPrice: 0, note: 'ประตูรั้วบานคู่หน้าบ้าน' }
 };
 
 function getLessonBom(lesson) {

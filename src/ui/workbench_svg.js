@@ -60,8 +60,14 @@ function renderWorkbenchSvg(lesson, wires, sim, ui) {
                 (c.id === 'LAMP_LIV' && sim.loadsOn && sim.loadsOn.livingLamp) ||
                 (c.id === 'LAMP_KIT' && sim.loadsOn && sim.loadsOn.kitchenLamp) ||
                 (c.id === 'LAMP_POR' && sim.loadsOn && sim.loadsOn.hallLamp) ||
+                (c.id === 'LAMP_B1' && sim.loadsOn && sim.loadsOn.bed1Lamp) ||
+                (c.id === 'LAMP_G' && sim.loadsOn && sim.loadsOn.garageLamp) ||
                 (c.id === 'LAMP1' && ((sim.loadsOn && sim.loadsOn.livingLamp) || (sim.loadsOn && sim.loadsOn.hallLamp)))
             )) ||
+            (c.kind === 'load_curtain' && sim.loadsOn && (sim.loadsOn.curtainOpen || sim.loadsOn.curtainClose)) ||
+            (c.kind === 'load_heater' && sim.loadsOn && sim.loadsOn.bathHeater) ||
+            (c.kind === 'load_washer' && sim.loadsOn && sim.loadsOn.laundryPower) ||
+            (c.kind === 'load_gate' && sim.loadsOn && sim.loadsOn.garageGate) ||
             (c.kind === 'load_ac' && sim.loadsOn && sim.loadsOn.livingAC) ||
             (c.kind === 'load_fan' && sim.loadsOn && sim.loadsOn.livingFan) ||
             (c.kind === 'load_pump' && sim.loadsOn && sim.loadsOn.gardenPump) ||
@@ -84,6 +90,10 @@ function renderWorkbenchSvg(lesson, wires, sim, ui) {
                 ? ('L1:' + (ui.txCh1 ? 'ON' : 'OFF') + ' · L2:' + (ui.txCh2 ? 'ON' : 'OFF') + ' · L3:' + (ui.txCh3 ? 'ON' : 'OFF'))
                 : 'ไม่มีไฟเลี้ยง (เช็ค L/N)';
         }
+        if (c.kind === 'powr320d') subText = (sim.loadsOn && sim.loadsOn.bathHeater) ? 'LCD: 220V • 3,500W • 15.9A' : 'LCD: 220V • 0W • 0.0A';
+        if (c.kind === 'curtain_switch') subText = 'สถานะ: ' + (ui.curtainState || 'STOP');
+        if (c.kind === 'smart_plug') subText = ui.waterLeak ? 'LEAK! ตัดไฟอัตโนมัติ' : 'ปกติ (จ่ายไฟเครื่องซักผ้า)';
+        if (c.kind === 'wall_switch') subText = ui.wallSwitchOn ? 'กดเปิด (ON)' : 'กดปิด (OFF)';
         if (c.kind === 'timer') subText = sim.coils && sim.coils.T1 ? (ui.timerDone ? 'TIME UP (ON)' : 'COUNTING...') : 'STANDBY';
 
         var isBottomRow = c.y >= 200;

@@ -39,6 +39,10 @@ var appState = {
     txCh1: false,
     txCh2: false,
     txCh3: false,
+    wallSwitchOn: false,
+    curtainState: 'STOP',
+    waterLeak: false,
+    gateOpen: false,
     coils: {}
 };
 
@@ -107,7 +111,11 @@ function evaluateNow() {
         motionDetected: appState.motionDetected,
         txCh1: appState.txCh1,
         txCh2: appState.txCh2,
-        txCh3: appState.txCh3
+        txCh3: appState.txCh3,
+        wallSwitchOn: appState.wallSwitchOn,
+        curtainState: appState.curtainState,
+        waterLeak: appState.waterLeak,
+        gateOpen: appState.gateOpen
     }, appState.coils);
     appState.coils = sim.coils;
     return sim;
@@ -137,6 +145,10 @@ function switchLesson(id) {
     appState.txCh1 = false;
     appState.txCh2 = false;
     appState.txCh3 = false;
+    appState.wallSwitchOn = false;
+    appState.curtainState = 'STOP';
+    appState.waterLeak = false;
+    appState.gateOpen = false;
     appState.coils = {};
 }
 
@@ -504,7 +516,51 @@ function renderLabHtml() {
           '</div>'
         : '';
 
-    var auxSensorsHtml = timerHtml + tempHtml + ldrHtml + pirHtml + doorHtml + gasHtml + alertAppHtml + soilHtml;
+    var wallSwHtml = controls.wallSwitch
+        ? '<div class="sub-box">' +
+            '<div class="sub-head"><span>สวิตช์ผนังเดิม (S1/S2)</span><strong class="mono">' + (appState.wallSwitchOn ? 'ON' : 'OFF') + '</strong></div>' +
+            '<button type="button" class="phone-toggle' + (appState.wallSwitchOn ? ' is-on' : '') + '" data-ctrl="wall"' + (!appState.powerOn ? ' disabled' : '') + '>' +
+                (appState.wallSwitchOn ? 'กดเปิดอยู่ (กดเพื่อปิด)' : 'ปิดอยู่ (กดเปิดหน้าห้องนอน 1)') +
+            '</button>' +
+          '</div>'
+        : '';
+
+    var curtainHtml = controls.curtainCtrl
+        ? '<div class="sub-box">' +
+            '<div class="sub-head"><span>Tuya Curtain Switch (ม่านห้องนอน 2)</span><strong class="mono">' + escapeHtml(appState.curtainState) + '</strong></div>' +
+            '<div class="seg-row">' + ['OPEN', 'STOP', 'CLOSE'].map(function (st) {
+                return '<button type="button" class="seg-btn" data-curtain="' + st + '" aria-pressed="' + (appState.curtainState === st) + '"' + (!appState.powerOn ? ' disabled' : '') + '>' + (st === 'OPEN' ? 'เปิดม่าน' : (st === 'CLOSE' ? 'ปิดม่าน' : 'หยุด')) + '</button>';
+            }).join('') + '</div>' +
+          '</div>'
+        : '';
+
+    var meterOn = Boolean(sim.loadsOn && sim.loadsOn.bathHeater);
+    var meterHtml = controls.powerMeter
+        ? '<div class="sub-box phone-box">' +
+            '<div class="phone-head"><span>LCD POWR320D (20A)</span><span class="mono">' + (meterOn ? 'ACTIVE' : 'IDLE') + '</span></div>' +
+            '<div class="meter-readout mono">' + (appState.powerOn ? ('220 V  •  ' + (meterOn ? '3,500 W  •  15.9 A' : '0 W  •  0.0 A')) : 'OFFLINE') + '</div>' +
+          '</div>'
+        : '';
+
+    var leakHtml = controls.waterLeakSensor
+        ? '<div class="sub-box' + (appState.waterLeak ? ' phone-box is-alarm' : '') + '">' +
+            '<div class="sub-head"><span>Tuya Water Leak Sensor</span><strong class="mono">' + (appState.waterLeak ? 'LEAK!' : 'DRY') + '</strong></div>' +
+            '<button type="button" class="phone-toggle' + (appState.waterLeak ? ' is-alarm' : '') + '" data-ctrl="leak">' +
+                (appState.waterLeak ? 'พบน้ำรั่ว! ตัดไฟแล้ว (กดรีเซ็ตแห้ง)' : 'พื้นแห้งปกติ (กดจำลองน้ำรั่ว)') +
+            '</button>' +
+          '</div>'
+        : '';
+
+    var gateHtml = controls.gateCtrl
+        ? '<div class="sub-box">' +
+            '<div class="sub-head"><span>ประตูรั้วไฟฟ้าหน้าบ้าน (CH2)</span><strong class="mono">' + (appState.gateOpen ? 'OPEN' : 'CLOSED') + '</strong></div>' +
+            '<button type="button" class="phone-toggle' + (appState.gateOpen ? ' is-on' : '') + '" data-ctrl="gate"' + (!appState.powerOn ? ' disabled' : '') + '>' +
+                (appState.gateOpen ? 'กำลังสั่งเปิดประตูรั้ว (กดเพื่อปิด)' : 'ประตูปิดอยู่ (กดสั่งเปิดประตูรั้ว)') +
+            '</button>' +
+          '</div>'
+        : '';
+
+    var auxSensorsHtml = timerHtml + tempHtml + ldrHtml + pirHtml + doorHtml + gasHtml + alertAppHtml + soilHtml + wallSwHtml + curtainHtml + meterHtml + leakHtml + gateHtml;
     var sideWidgetHtml = appHtml || tx3Html;
     var consoleHtml = sideWidgetHtml
         ? '<div class="ctrl-console has-phone">' +
@@ -754,6 +810,9 @@ function onClick(ev) {
                 if (ti.txCh1 != null) appState.txCh1 = Boolean(ti.txCh1);
                 if (ti.txCh2 != null) appState.txCh2 = Boolean(ti.txCh2);
                 if (ti.txCh3 != null) appState.txCh3 = Boolean(ti.txCh3);
+                if (ti.curtainState != null) appState.curtainState = ti.curtainState;
+                if (ti.waterLeak != null) appState.waterLeak = Boolean(ti.waterLeak);
+                if (ti.gateOpen != null) appState.gateOpen = Boolean(ti.gateOpen);
                 appState.coils = {};
                 appState.gradeResult = null;
                 appState.troubleshoot = { scenarioId: sc.id, savedWires: saved, selectedChoice: null, checked: false, isCorrect: false };
@@ -820,6 +879,13 @@ function onClick(ev) {
         return;
     }
 
+    var curBtn = target.closest('[data-curtain]');
+    if (curBtn) {
+        appState.curtainState = curBtn.getAttribute('data-curtain');
+        renderApp();
+        return;
+    }
+
     var ctrlBtn = target.closest('[data-ctrl]');
     if (ctrlBtn) {
         var c = ctrlBtn.getAttribute('data-ctrl');
@@ -830,6 +896,9 @@ function onClick(ev) {
         if (c === 'tx1') appState.txCh1 = !appState.txCh1;
         if (c === 'tx2') appState.txCh2 = !appState.txCh2;
         if (c === 'tx3') appState.txCh3 = !appState.txCh3;
+        if (c === 'wall') appState.wallSwitchOn = !appState.wallSwitchOn;
+        if (c === 'leak') appState.waterLeak = !appState.waterLeak;
+        if (c === 'gate') appState.gateOpen = !appState.gateOpen;
         renderApp();
         return;
     }

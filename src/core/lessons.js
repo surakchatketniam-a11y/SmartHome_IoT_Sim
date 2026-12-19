@@ -592,6 +592,246 @@ var LESSONS = [
             'ขั้นที่ 2 (ต่อสายออก 3 โซน): L1 → ไฟห้องนั่งเล่น(L), L2 → ไฟห้องครัว(L), L3 → ไฟระเบียงหน้าบ้าน(L)',
             'ขั้นที่ 3 (ต่อสาย Neutral กลับทุกหลอด): ต่อ N → LIV_N, KIT_N และ POR_N ให้ครบทั้ง 3 ดวง'
         ]
+    },
+    {
+        id: 'sonoff_minir4_bed',
+        number: '10',
+        level: 'Basic',
+        platform: 'SONOFF MINIR4 + สวิตช์ผนังเดิม',
+        shortTitle: 'ไฟห้องนอน 1 (MINIR4)',
+        title: 'ไฟห้องนอน 1 ด้วย SONOFF MINIR4 ต่อร่วมกับสวิตช์ผนังเดิม (S1/S2)',
+        description: 'ฝึกต่อรีเลย์จิ๋ว SONOFF MINIR4 ซ่อนหลังสวิตช์ผนังเดิมในห้องนอน 1 โดยแยกขั้วไฟบ้าน (L IN/N IN/L OUT) ออกจากขั้ว Dry-Contact (S1/S2) อย่างปลอดภัย',
+        floorRoom: 'bedroom1',
+        controls: { appSwitch: true, wallSwitch: true },
+        loads: [{ id: 'bed1Lamp', label: 'ไฟห้องนอน 1', room: 'bedroom1', type: 'lamp', lTerm: 'B1_L', nTerm: 'B1_N' }],
+        components: [
+            { id: 'PWR', kind: 'power_ac', label: 'ไฟบ้าน 220VAC', sub: 'Main L / N', x: 32, y: 26, w: 140, h: 112 },
+            { id: 'MR1', kind: 'minir4', label: 'SONOFF MINIR4', sub: 'Wi-Fi • S1/S2 Dry Contact', x: 224, y: 26, w: 344, h: 112 },
+            { id: 'WALL_SW', kind: 'wall_switch', label: 'สวิตช์ผนังเดิม', sub: 'กดเปิด-ปิดหน้าห้องนอน 1', x: 620, y: 26, w: 220, h: 112 },
+            { id: 'LAMP_B1', kind: 'load_lamp', label: 'ไฟห้องนอน 1', sub: 'LED 220VAC', x: 318, y: 268, w: 244, h: 116 }
+        ],
+        terminals: [
+            { id: 'L', comp: 'PWR', label: 'L', x: 74, y: 122, role: 'live', domain: 'AC' },
+            { id: 'N', comp: 'PWR', label: 'N', x: 132, y: 122, role: 'neutral', domain: 'AC' },
+            { id: 'MR_LIN', comp: 'MR1', label: 'L IN', x: 270, y: 122, domain: 'AC' },
+            { id: 'MR_NIN', comp: 'MR1', label: 'N IN', x: 332, y: 122, domain: 'AC' },
+            { id: 'MR_LOUT', comp: 'MR1', label: 'L OUT', x: 394, y: 122, domain: 'AC' },
+            { id: 'MR_S1', comp: 'MR1', label: 'S1', x: 468, y: 122, domain: 'AC' },
+            { id: 'MR_S2', comp: 'MR1', label: 'S2', x: 526, y: 122, domain: 'AC' },
+            { id: 'SW_1', comp: 'WALL_SW', label: '1', x: 684, y: 122, domain: 'AC' },
+            { id: 'SW_2', comp: 'WALL_SW', label: '2', x: 774, y: 122, domain: 'AC' },
+            { id: 'B1_L', comp: 'LAMP_B1', label: 'L', x: 390, y: 294, domain: 'AC' },
+            { id: 'B1_N', comp: 'LAMP_B1', label: 'N', x: 490, y: 294, domain: 'AC' }
+        ],
+        contacts: [
+            { id: 'c_mr_out', from: 'MR_LIN', to: 'MR_LOUT', type: 'minir4_out', coil: 'MR1' },
+            { id: 'c_wall', from: 'SW_1', to: 'SW_2', type: 'wall_sw' }
+        ],
+        coils: [
+            { id: 'MR1', a1: 'MR_LIN', a2: 'MR_NIN', name: 'SONOFF MINIR4', domain: 'AC' }
+        ],
+        solutionWires: [
+            { from: 'L', to: 'MR_LIN', kind: 'ac_live' },
+            { from: 'N', to: 'MR_NIN', kind: 'ac_neutral' },
+            { from: 'MR_LOUT', to: 'B1_L', kind: 'ac_live' },
+            { from: 'N', to: 'B1_N', kind: 'ac_neutral' },
+            { from: 'MR_S1', to: 'SW_1', kind: 'signal' },
+            { from: 'MR_S2', to: 'SW_2', kind: 'signal' }
+        ],
+        hints: [
+            'ขั้นที่ 1 (ไฟเลี้ยง MINIR4): ต่อ L → MR_LIN และ N → MR_NIN',
+            'ขั้นที่ 2 (ต่อหลอดไฟห้องนอน 1): ต่อ MR_LOUT → B1_L และ N → B1_N',
+            'ขั้นที่ 3 (ต่อสวิตช์ผนังเดิม Dry Contact): ต่อ MR_S1 → SW_1 และ MR_S2 → SW_2 (ห้ามเอา L/N เข้า S1/S2)'
+        ]
+    },
+    {
+        id: 'tuya_curtain_bed2',
+        number: '11',
+        level: 'Basic',
+        platform: 'Tuya Smart Curtain Switch',
+        shortTitle: 'ม่านห้องนอน 2 (Tuya)',
+        title: 'ม่านไฟฟ้าอัตโนมัติห้องนอน 2 ด้วย Tuya Smart Curtain Switch (OPEN / STOP / CLOSE)',
+        description: 'ฝึกต่อสวิตช์ม่านอัจฉริยะ Tuya (Wi-Fi/Zigbee) จ่ายไฟแยกทิศทาง OPEN และ CLOSE ให้มอเตอร์ม่านหน้าต่างห้องนอน 2',
+        floorRoom: 'bedroom2',
+        controls: { curtainCtrl: true },
+        loads: [
+            { id: 'curtainOpen', label: 'มอเตอร์ม่าน (เปิด)', room: 'bedroom2', type: 'curtain', lTerm: 'M_OP', nTerm: 'M_N' },
+            { id: 'curtainClose', label: 'มอเตอร์ม่าน (ปิด)', room: 'bedroom2', type: 'curtain', lTerm: 'M_CL', nTerm: 'M_N' }
+        ],
+        components: [
+            { id: 'PWR', kind: 'power_ac', label: 'ไฟบ้าน 220VAC', sub: 'Main L / N', x: 48, y: 26, w: 156, h: 112 },
+            { id: 'CUR1', kind: 'curtain_switch', label: 'Tuya Curtain Switch', sub: 'OPEN / STOP / CLOSE', x: 292, y: 26, w: 340, h: 112 },
+            { id: 'MTR_CUR', kind: 'load_curtain', label: 'มอเตอร์ม่านห้องนอน 2', sub: 'Tubular Motor 220VAC', x: 288, y: 268, w: 324, h: 116 }
+        ],
+        terminals: [
+            { id: 'L', comp: 'PWR', label: 'L', x: 96, y: 122, role: 'live', domain: 'AC' },
+            { id: 'N', comp: 'PWR', label: 'N', x: 158, y: 122, role: 'neutral', domain: 'AC' },
+            { id: 'CUR_L', comp: 'CUR1', label: 'L IN', x: 350, y: 122, domain: 'AC' },
+            { id: 'CUR_N', comp: 'CUR1', label: 'N IN', x: 422, y: 122, domain: 'AC' },
+            { id: 'CUR_OP', comp: 'CUR1', label: 'OPEN', x: 500, y: 122, domain: 'AC' },
+            { id: 'CUR_CL', comp: 'CUR1', label: 'CLOSE', x: 576, y: 122, domain: 'AC' },
+            { id: 'M_OP', comp: 'MTR_CUR', label: 'OPEN', x: 368, y: 294, domain: 'AC' },
+            { id: 'M_CL', comp: 'MTR_CUR', label: 'CLOSE', x: 450, y: 294, domain: 'AC' },
+            { id: 'M_N', comp: 'MTR_CUR', label: 'N', x: 532, y: 294, domain: 'AC' }
+        ],
+        contacts: [
+            { id: 'c_cur_op', from: 'CUR_L', to: 'CUR_OP', type: 'curtain_open', coil: 'CUR1' },
+            { id: 'c_cur_cl', from: 'CUR_L', to: 'CUR_CL', type: 'curtain_close', coil: 'CUR1' }
+        ],
+        coils: [
+            { id: 'CUR1', a1: 'CUR_L', a2: 'CUR_N', name: 'Tuya Curtain Switch', domain: 'AC' }
+        ],
+        solutionWires: [
+            { from: 'L', to: 'CUR_L', kind: 'ac_live' },
+            { from: 'N', to: 'CUR_N', kind: 'ac_neutral' },
+            { from: 'CUR_OP', to: 'M_OP', kind: 'ac_live' },
+            { from: 'CUR_CL', to: 'M_CL', kind: 'ac_live' },
+            { from: 'N', to: 'M_N', kind: 'ac_neutral' }
+        ],
+        hints: [
+            'ขั้นที่ 1 (จ่ายไฟเลี้ยงสวิตช์ม่าน): ต่อ L → CUR_L และ N → CUR_N',
+            'ขั้นที่ 2 (ต่อทิศทางมอเตอร์): ต่อ CUR_OP → M_OP (เปิด) และ CUR_CL → M_CL (ปิด)',
+            'ขั้นที่ 3 (สาย Neutral มอเตอร์): ต่อ N → M_N ให้ครบวงจร'
+        ]
+    },
+    {
+        id: 'sonoff_pow_bath',
+        number: '12',
+        level: 'Basic',
+        platform: 'SONOFF POWR320D (20A)',
+        shortTitle: 'น้ำอุ่นห้องน้ำ (POWR320D)',
+        title: 'ควบคุมและวัดกำลังไฟเครื่องทำน้ำอุ่นห้องน้ำด้วย SONOFF POWR320D (20A)',
+        description: 'ฝึกต่อสวิตช์กำลังสูง 20A พร้อมจอวัดวัตต์/แอมป์จริง (ผ่านทั้งสาย L และ N) เพื่อคุมเครื่องทำน้ำอุ่นในห้องน้ำอย่างปลอดภัย',
+        floorRoom: 'bathroom',
+        controls: { appSwitch: true, powerMeter: true },
+        loads: [{ id: 'bathHeater', label: 'เครื่องทำน้ำอุ่น (3,500W)', room: 'bathroom', type: 'heater', lTerm: 'HT_L', nTerm: 'HT_N' }],
+        components: [
+            { id: 'PWR', kind: 'power_ac', label: 'ไฟบ้าน 220VAC', sub: 'Main 20A L / N', x: 42, y: 26, w: 156, h: 112 },
+            { id: 'POW1', kind: 'powr320d', label: 'SONOFF POWR320D', sub: '20A Power Meter (L & N Out)', x: 298, y: 26, w: 320, h: 112 },
+            { id: 'HEATER1', kind: 'load_heater', label: 'เครื่องทำน้ำอุ่นห้องน้ำ', sub: '3,500W • 15.9A', x: 300, y: 268, w: 280, h: 116 }
+        ],
+        terminals: [
+            { id: 'L', comp: 'PWR', label: 'L', x: 88, y: 122, role: 'live', domain: 'AC' },
+            { id: 'N', comp: 'PWR', label: 'N', x: 152, y: 122, role: 'neutral', domain: 'AC' },
+            { id: 'PW_LIN', comp: 'POW1', label: 'L IN', x: 350, y: 122, domain: 'AC' },
+            { id: 'PW_NIN', comp: 'POW1', label: 'N IN', x: 422, y: 122, domain: 'AC' },
+            { id: 'PW_LOUT', comp: 'POW1', label: 'L OUT', x: 494, y: 122, domain: 'AC' },
+            { id: 'PW_NOUT', comp: 'POW1', label: 'N OUT', x: 566, y: 122, domain: 'AC' },
+            { id: 'HT_L', comp: 'HEATER1', label: 'L', x: 390, y: 294, domain: 'AC' },
+            { id: 'HT_N', comp: 'HEATER1', label: 'N', x: 490, y: 294, domain: 'AC' }
+        ],
+        contacts: [
+            { id: 'c_pow_l', from: 'PW_LIN', to: 'PW_LOUT', type: 'app_no_coil', coil: 'POW1' },
+            { id: 'c_pow_n', from: 'PW_NIN', to: 'PW_NOUT', type: 'always' }
+        ],
+        coils: [
+            { id: 'POW1', a1: 'PW_LIN', a2: 'PW_NIN', name: 'SONOFF POWR320D', domain: 'AC' }
+        ],
+        solutionWires: [
+            { from: 'L', to: 'PW_LIN', kind: 'ac_live' },
+            { from: 'N', to: 'PW_NIN', kind: 'ac_neutral' },
+            { from: 'PW_LOUT', to: 'HT_L', kind: 'ac_live' },
+            { from: 'PW_NOUT', to: 'HT_N', kind: 'ac_neutral' }
+        ],
+        hints: [
+            'ขั้นที่ 1 (ไฟเข้า POWR320D): ต่อ L → PW_LIN และ N → PW_NIN',
+            'ขั้นที่ 2 (ไฟออกไปเครื่องทำน้ำอุ่นผ่านมิเตอร์): ต่อ PW_LOUT → HT_L และ PW_NOUT → HT_N'
+        ]
+    },
+    {
+        id: 'tuya_leak_laundry',
+        number: '13',
+        level: 'Basic',
+        platform: 'Tuya Water Leak + Smart Plug 16A',
+        shortTitle: 'กันน้ำรั่วลานซักล้าง (Tuya)',
+        title: 'ระบบตัดไฟเครื่องซักผ้าอัตโนมัติเมื่อน้ำรั่วด้วย Tuya Leak Sensor + Smart Plug',
+        description: 'ฝึกสร้างระบบป้องกันน้ำรั่วในลานซักล้าง: ปกติจ่ายไฟให้เครื่องซักผ้าทำงาน แต่ทันทีที่เซนเซอร์ Tuya ตรวจพบน้ำรั่ว ระบบจะสั่งปลั๊กอัจฉริยะตัดไฟทันที!',
+        floorRoom: 'laundry',
+        controls: { waterLeakSensor: true },
+        loads: [{ id: 'laundryPower', label: 'เครื่องซักผ้า (ลานซักล้าง)', room: 'laundry', type: 'washer', lTerm: 'WM_L', nTerm: 'WM_N' }],
+        components: [
+            { id: 'PWR', kind: 'power_ac', label: 'ไฟบ้าน 220VAC', sub: 'Main L / N', x: 42, y: 26, w: 156, h: 112 },
+            { id: 'PLUG1', kind: 'smart_plug', label: 'Tuya Smart Plug 16A', sub: 'NC: น้ำรั่ว → ตัดไฟทันที', x: 302, y: 26, w: 296, h: 112 },
+            { id: 'WASHER1', kind: 'load_washer', label: 'เครื่องซักผ้า', sub: 'โซนลานซักล้างหลังบ้าน', x: 306, y: 268, w: 268, h: 116 }
+        ],
+        terminals: [
+            { id: 'L', comp: 'PWR', label: 'L', x: 92, y: 122, role: 'live', domain: 'AC' },
+            { id: 'N', comp: 'PWR', label: 'N', x: 150, y: 122, role: 'neutral', domain: 'AC' },
+            { id: 'PL_LIN', comp: 'PLUG1', label: 'L IN', x: 366, y: 122, domain: 'AC' },
+            { id: 'PL_NIN', comp: 'PLUG1', label: 'N IN', x: 450, y: 122, domain: 'AC' },
+            { id: 'PL_LOUT', comp: 'PLUG1', label: 'L OUT', x: 534, y: 122, domain: 'AC' },
+            { id: 'WM_L', comp: 'WASHER1', label: 'L', x: 390, y: 294, domain: 'AC' },
+            { id: 'WM_N', comp: 'WASHER1', label: 'N', x: 490, y: 294, domain: 'AC' }
+        ],
+        contacts: [
+            { id: 'c_plug_nc', from: 'PL_LIN', to: 'PL_LOUT', type: 'leak_cut_nc', coil: 'PLUG1' }
+        ],
+        coils: [
+            { id: 'PLUG1', a1: 'PL_LIN', a2: 'PL_NIN', name: 'Tuya Smart Plug 16A', domain: 'AC' }
+        ],
+        solutionWires: [
+            { from: 'L', to: 'PL_LIN', kind: 'ac_live' },
+            { from: 'N', to: 'PL_NIN', kind: 'ac_neutral' },
+            { from: 'PL_LOUT', to: 'WM_L', kind: 'ac_live' },
+            { from: 'N', to: 'WM_N', kind: 'ac_neutral' }
+        ],
+        hints: [
+            'ขั้นที่ 1 (ไฟเลี้ยงปลั๊กอัจฉริยะ): ต่อ L → PL_LIN และ N → PL_NIN',
+            'ขั้นที่ 2 (ต่อออกไปเครื่องซักผ้า): ต่อ PL_LOUT → WM_L และ N → WM_N (เมื่อจำลองน้ำรั่วระบบจะตัดไฟให้เอง)'
+        ]
+    },
+    {
+        id: 'sonoff_garage_gate',
+        number: '14',
+        level: 'Basic',
+        platform: 'SONOFF Dual Smart Relay',
+        shortTitle: 'ที่จอดรถ & ประตูรั้วไฟฟ้า',
+        title: 'ควบคุมประตูรั้วไฟฟ้าและไฟที่จอดรถด้วย SONOFF Dual Smart Relay (2-CH)',
+        description: 'ปิดท้ายบ้านทั้งหลัง! คุมทั้งไฟโรงรถ (CH1) และมอเตอร์ประตูรั้วหน้าบ้าน (CH2) ผ่านแอปมือถือจากในรถได้ทันที',
+        floorRoom: 'garage',
+        controls: { appSwitch: true, gateCtrl: true },
+        loads: [
+            { id: 'garageLamp', label: 'ไฟที่จอดรถ (CH1)', room: 'garage', type: 'lamp', lTerm: 'GL_L', nTerm: 'GL_N' },
+            { id: 'garageGate', label: 'ประตูรั้วไฟฟ้า (CH2)', room: 'garage', type: 'gate', lTerm: 'GT_L', nTerm: 'GT_N' }
+        ],
+        components: [
+            { id: 'PWR', kind: 'power_ac', label: 'ไฟบ้าน 220VAC', sub: 'Main L / N', x: 36, y: 26, w: 148, h: 112 },
+            { id: 'DUAL1', kind: 'smart_relay_2ch', label: 'SONOFF Dual (2-CH)', sub: 'CH1: ไฟโรงรถ • CH2: ประตูรั้ว', x: 256, y: 26, w: 360, h: 112 },
+            { id: 'LAMP_G', kind: 'load_lamp', label: 'ไฟที่จอดรถ', sub: 'LED 220VAC (CH1)', x: 142, y: 268, w: 236, h: 116 },
+            { id: 'GATE_M', kind: 'load_gate', label: 'มอเตอร์ประตูรั้วไฟฟ้า', sub: 'Auto Gate 220VAC (CH2)', x: 478, y: 268, w: 264, h: 116 }
+        ],
+        terminals: [
+            { id: 'L', comp: 'PWR', label: 'L', x: 80, y: 122, role: 'live', domain: 'AC' },
+            { id: 'N', comp: 'PWR', label: 'N', x: 142, y: 122, role: 'neutral', domain: 'AC' },
+            { id: 'DL_L', comp: 'DUAL1', label: 'L IN', x: 312, y: 122, domain: 'AC' },
+            { id: 'DL_N', comp: 'DUAL1', label: 'N IN', x: 386, y: 122, domain: 'AC' },
+            { id: 'DL_O1', comp: 'DUAL1', label: 'O1', x: 468, y: 122, domain: 'AC' },
+            { id: 'DL_O2', comp: 'DUAL1', label: 'O2', x: 548, y: 122, domain: 'AC' },
+            { id: 'GL_L', comp: 'LAMP_G', label: 'L', x: 214, y: 294, domain: 'AC' },
+            { id: 'GL_N', comp: 'LAMP_G', label: 'N', x: 310, y: 294, domain: 'AC' },
+            { id: 'GT_L', comp: 'GATE_M', label: 'L', x: 558, y: 294, domain: 'AC' },
+            { id: 'GT_N', comp: 'GATE_M', label: 'N', x: 662, y: 294, domain: 'AC' }
+        ],
+        contacts: [
+            { id: 'c_dl1', from: 'DL_L', to: 'DL_O1', type: 'app_no_coil', coil: 'DUAL1' },
+            { id: 'c_dl2', from: 'DL_L', to: 'DL_O2', type: 'gate_no', coil: 'DUAL1' }
+        ],
+        coils: [
+            { id: 'DUAL1', a1: 'DL_L', a2: 'DL_N', name: 'SONOFF Dual 2-CH', domain: 'AC' }
+        ],
+        solutionWires: [
+            { from: 'L', to: 'DL_L', kind: 'ac_live' },
+            { from: 'N', to: 'DL_N', kind: 'ac_neutral' },
+            { from: 'DL_O1', to: 'GL_L', kind: 'ac_live' },
+            { from: 'N', to: 'GL_N', kind: 'ac_neutral' },
+            { from: 'DL_O2', to: 'GT_L', kind: 'ac_live' },
+            { from: 'N', to: 'GT_N', kind: 'ac_neutral' }
+        ],
+        hints: [
+            'ขั้นที่ 1 (ไฟเลี้ยง SONOFF Dual): ต่อ L → DL_L และ N → DL_N',
+            'ขั้นที่ 2 (CH1 ไฟที่จอดรถ): ต่อ DL_O1 → GL_L และ N → GL_N',
+            'ขั้นที่ 3 (CH2 ประตูรั้วไฟฟ้า): ต่อ DL_O2 → GT_L และ N → GT_N'
+        ]
     }
 ];
 

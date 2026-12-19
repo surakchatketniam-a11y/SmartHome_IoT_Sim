@@ -27,6 +27,14 @@ function renderFloorPlanSvg(lesson, sim, ui) {
     var livingLampOn = Boolean(sim.loadsOn && sim.loadsOn.livingLamp);
     var kitchenLampOn = Boolean(sim.loadsOn && sim.loadsOn.kitchenLamp);
     var hallLampOn = Boolean(sim.loadsOn && sim.loadsOn.hallLamp);
+    var bed1LampOn = Boolean(sim.loadsOn && sim.loadsOn.bed1Lamp);
+    var curtainOpenOn = Boolean(sim.loadsOn && sim.loadsOn.curtainOpen);
+    var curtainCloseOn = Boolean(sim.loadsOn && sim.loadsOn.curtainClose);
+    var bathHeaterOn = Boolean(sim.loadsOn && sim.loadsOn.bathHeater);
+    var laundryPowerOn = Boolean(sim.loadsOn && sim.loadsOn.laundryPower);
+    var waterLeakOn = Boolean(lesson.controls && lesson.controls.waterLeakSensor && ui.waterLeak);
+    var garageLampOn = Boolean(sim.loadsOn && sim.loadsOn.garageLamp);
+    var garageGateOn = Boolean(sim.loadsOn && sim.loadsOn.garageGate);
     var livingAcOn = Boolean(sim.loadsOn && sim.loadsOn.livingAC);
     var livingFanOn = Boolean(sim.loadsOn && sim.loadsOn.livingFan);
     var alarmBuzzerOn = Boolean(sim.loadsOn && sim.loadsOn.alarmBuzzer);
@@ -93,10 +101,15 @@ function renderFloorPlanSvg(lesson, sim, ui) {
 
     // รั้วปูนสีขาวและเสารั้วรอบบ้าน
     out.push('<rect x="18" y="18" width="724" height="524" fill="none" stroke="#cbd5e1" stroke-width="5"/>');
-    // เปิดช่องประตูรั้วหน้าบ้าน (ที่จอดรถ)
+    // เปิดช่องประตูรั้วหน้าบ้าน (ที่จอดรถ — แกว่งเปิดกว้างได้จริงในบท 14)
     out.push('<line x1="158" y1="542" x2="282" y2="542" stroke="#d4d4d0" stroke-width="7"/>');
-    out.push('<line x1="160" y1="540" x2="205" y2="516" stroke="#64748b" stroke-width="3"/>');
-    out.push('<line x1="280" y1="540" x2="235" y2="516" stroke="#64748b" stroke-width="3"/>');
+    if (garageGateOn) {
+        out.push('<line x1="160" y1="540" x2="160" y2="492" stroke="#0284c7" stroke-width="3.6"/>');
+        out.push('<line x1="280" y1="540" x2="280" y2="492" stroke="#0284c7" stroke-width="3.6"/>');
+    } else {
+        out.push('<line x1="160" y1="540" x2="205" y2="516" stroke="#64748b" stroke-width="3"/>');
+        out.push('<line x1="280" y1="540" x2="235" y2="516" stroke="#64748b" stroke-width="3"/>');
+    }
     // เสารั้ว
     var pillars = [[18,18],[156,18],[376,18],[596,18],[742,18],[18,186],[18,370],[18,542],[156,542],[284,542],[512,542],[742,542],[742,186],[742,370]];
     pillars.forEach(function (p) {
@@ -167,6 +180,12 @@ function renderFloorPlanSvg(lesson, sim, ui) {
     }
     if (hallLampOn) {
         out.push('<rect x="280" y="426" width="160" height="42" fill="#fef08a" fill-opacity="0.28"/>');
+    }
+    if (bed1LampOn) {
+        out.push('<rect x="160" y="118" width="142" height="140" fill="#fef08a" fill-opacity="0.22"/>');
+    }
+    if (garageLampOn) {
+        out.push('<rect x="160" y="258" width="120" height="282" fill="#fef08a" fill-opacity="0.22"/>');
     }
 
     // ============ 6. เฟอร์นิเจอร์ภายในบ้าน (มองจากด้านบน) ============
@@ -294,6 +313,56 @@ function renderFloorPlanSvg(lesson, sim, ui) {
         }
         out.push('<circle cx="530" cy="216" r="12" class="fp-lamp' + (kitchenLampOn ? ' is-on' : '') + '"/>');
         out.push('<text x="530" y="219.5" text-anchor="middle" class="fp-lamp-icon">' + (kitchenLampOn ? 'ON' : '•') + '</text>');
+    }
+
+    // --- ห้องนอน 1: โคมไฟเพดาน (บท 10 SONOFF MINIR4) ---
+    if ((lesson.loads || []).some(function (ld) { return ld.id === 'bed1Lamp'; }) || bed1LampOn) {
+        if (bed1LampOn) {
+            out.push('<circle cx="222" cy="188" r="82" fill="url(#fpLampGlow)" class="fp-glow"/>');
+        }
+        out.push('<circle cx="222" cy="188" r="12" class="fp-lamp' + (bed1LampOn ? ' is-on' : '') + '"/>');
+        out.push('<text x="222" y="191.5" text-anchor="middle" class="fp-lamp-icon">' + (bed1LampOn ? 'ON' : '•') + '</text>');
+    }
+
+    // --- ห้องนอน 2: ม่านไฟฟ้าหน้าต่าง (บท 11 Tuya Curtain Switch) ---
+    if (lesson.controls && lesson.controls.curtainCtrl) {
+        var curLabel = curtainOpenOn ? 'ม่าน: เปิด' : (curtainCloseOn ? 'ม่าน: ปิด' : 'ม่าน: หยุด');
+        var cw = curtainOpenOn ? 9 : (curtainCloseOn ? 27 : 18);
+        out.push('<rect x="506" y="420" width="' + cw + '" height="11" rx="2" fill="#f59e0b" stroke="#78350f" stroke-width="1"/>');
+        out.push('<rect x="' + (560 - cw) + '" y="420" width="' + cw + '" height="11" rx="2" fill="#f59e0b" stroke="#78350f" stroke-width="1"/>');
+        out.push('<rect x="492" y="388" width="84" height="24" rx="7" class="fp-badge-box' + (curtainOpenOn || curtainCloseOn ? ' is-motion' : '') + '"/>');
+        out.push('<text x="534" y="404" text-anchor="middle" class="fp-badge-text">' + curLabel + '</text>');
+    }
+
+    // --- ห้องน้ำ: เครื่องทำน้ำอุ่น POWR320D (บท 12) ---
+    if ((lesson.loads || []).some(function (ld) { return ld.id === 'bathHeater'; }) || bathHeaterOn) {
+        out.push('<rect x="306" y="124" width="74" height="26" rx="7" class="fp-badge-box' + (bathHeaterOn ? ' is-alarm' : '') + '"/>');
+        out.push('<text x="343" y="141" text-anchor="middle" class="fp-badge-text">' + (bathHeaterOn ? '3,500W' : '0 W') + '</text>');
+        if (bathHeaterOn) {
+            out.push('<path d="M 318 164 Q 324 156 318 148 M 332 164 Q 338 156 332 148 M 346 164 Q 352 156 346 148" class="fp-cool-wave"/>');
+        }
+    }
+
+    // --- ลานซักล้าง: เซนเซอร์น้ำรั่ว + Smart Plug (บท 13) ---
+    if (lesson.controls && lesson.controls.waterLeakSensor) {
+        if (waterLeakOn) {
+            out.push('<ellipse cx="436" cy="100" rx="34" ry="13" fill="#38bdf8" fill-opacity="0.65" stroke="#0284c7" stroke-width="1.2"/>');
+        }
+        out.push('<rect x="382" y="48" width="110" height="26" rx="7" class="fp-badge-box' + (waterLeakOn ? ' is-alarm' : (laundryPowerOn ? ' is-motion' : '')) + '"/>');
+        out.push('<text x="437" y="65" text-anchor="middle" class="fp-badge-text">' + (waterLeakOn ? 'น้ำรั่ว! ตัดไฟ' : (laundryPowerOn ? 'ซักล้าง ON' : 'OFF')) + '</text>');
+    }
+
+    // --- ที่จอดรถ: ไฟโรงรถ & ประตูรั้วไฟฟ้า (บท 14) ---
+    if ((lesson.loads || []).some(function (ld) { return ld.id === 'garageLamp'; }) || garageLampOn) {
+        if (garageLampOn) {
+            out.push('<circle cx="220" cy="368" r="82" fill="url(#fpLampGlow)" class="fp-glow"/>');
+        }
+        out.push('<circle cx="220" cy="368" r="12" class="fp-lamp' + (garageLampOn ? ' is-on' : '') + '"/>');
+        out.push('<text x="220" y="371.5" text-anchor="middle" class="fp-lamp-icon">' + (garageLampOn ? 'ON' : '•') + '</text>');
+    }
+    if (lesson.controls && lesson.controls.gateCtrl) {
+        out.push('<rect x="172" y="468" width="96" height="24" rx="7" class="fp-badge-box' + (garageGateOn ? ' is-motion' : '') + '"/>');
+        out.push('<text x="220" y="484" text-anchor="middle" class="fp-badge-text">' + (garageGateOn ? 'ประตูเปิด' : 'ประตูปิด') + '</text>');
     }
 
     // --- ห้องนั่งเล่น: แอร์ติดผนัง + ลมเย็น ---

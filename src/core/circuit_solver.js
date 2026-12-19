@@ -22,6 +22,13 @@ function isContactClosed(ct, inputs, coils, dcVccNodes) {
         case 'tx_ch1': return Boolean(inp.txCh1 && (!ct.coil || c[ct.coil]));
         case 'tx_ch2': return Boolean(inp.txCh2 && (!ct.coil || c[ct.coil]));
         case 'tx_ch3': return Boolean(inp.txCh3 && (!ct.coil || c[ct.coil]));
+        case 'app_no_coil': return Boolean(inp.appSwitchOn && (!ct.coil || c[ct.coil]));
+        case 'minir4_out': return Boolean((inp.appSwitchOn || inp.wallSwitchOn) && (!ct.coil || c[ct.coil]));
+        case 'wall_sw': return Boolean(inp.wallSwitchOn);
+        case 'curtain_open': return Boolean(inp.curtainState === 'OPEN' && (!ct.coil || c[ct.coil]));
+        case 'curtain_close': return Boolean(inp.curtainState === 'CLOSE' && (!ct.coil || c[ct.coil]));
+        case 'leak_cut_nc': return Boolean(!inp.waterLeak && (!ct.coil || c[ct.coil]));
+        case 'gate_no': return Boolean(inp.gateOpen && (!ct.coil || c[ct.coil]));
         case 'logic_gate_and': return Boolean(vcc[ct.inA] && vcc[ct.inB]);
         case 'coil_no': return Boolean(c[ct.coil]);
         case 'coil_nc': return !c[ct.coil];
@@ -266,6 +273,37 @@ function gradeWiring(lesson, wires) {
         checks.push({ label: '3. ปุ่ม 1 (L1): เปิดเฉพาะไฟห้องนั่งเล่น', pass: tx1.loadsOn.livingLamp && !tx1.loadsOn.kitchenLamp && !tx1.loadsOn.hallLamp, detail: (tx1.loadsOn.livingLamp && !tx1.loadsOn.kitchenLamp && !tx1.loadsOn.hallLamp) ? 'ผ่าน' : 'ตรวจสาย TX_L1 → LIV_L และ N → LIV_N' });
         checks.push({ label: '4. ปุ่ม 2 (L2): เปิดเฉพาะไฟห้องครัว / ทานอาหาร', pass: !tx2.loadsOn.livingLamp && tx2.loadsOn.kitchenLamp && !tx2.loadsOn.hallLamp, detail: (tx2.loadsOn.kitchenLamp && !tx2.loadsOn.livingLamp && !tx2.loadsOn.hallLamp) ? 'ผ่าน' : 'ตรวจสาย TX_L2 → KIT_L และ N → KIT_N' });
         checks.push({ label: '5. ปุ่ม 3 (L3): เปิดเฉพาะไฟระเบียงหน้าบ้าน', pass: !tx3.loadsOn.livingLamp && !tx3.loadsOn.kitchenLamp && tx3.loadsOn.hallLamp, detail: (tx3.loadsOn.hallLamp && !tx3.loadsOn.livingLamp && !tx3.loadsOn.kitchenLamp) ? 'ผ่าน' : 'ตรวจสาย TX_L3 → POR_L และ N → POR_N' });
+    } else if (lesson.id === 'sonoff_minir4_bed') {
+        var mrOff = solveCircuit(lesson, wires, { powerOn: true, appSwitchOn: false, wallSwitchOn: false }, {});
+        var mrApp = solveCircuit(lesson, wires, { powerOn: true, appSwitchOn: true, wallSwitchOn: false }, mrOff.coils);
+        var rawMr = buildAdjacency({ contacts: [] }, wires, {}, {});
+        var s1Linked = Boolean(bfsReachable(rawMr, 'MR_S1')['SW_1'] || bfsReachable(rawMr, 'MR_S1')['SW_2']);
+        var s2Linked = Boolean(bfsReachable(rawMr, 'MR_S2')['SW_1'] || bfsReachable(rawMr, 'MR_S2')['SW_2']);
+        checks.push({ label: '2. MINIR4 ได้รับไฟเลี้ยง (L IN / N IN) และเปิดไฟห้องนอน 1 ผ่านแอปได้', pass: !mrOff.hasDanger && mrOff.coils.MR1 && !mrOff.loadsOn.bed1Lamp && mrApp.loadsOn.bed1Lamp, detail: (mrOff.coils.MR1 && mrApp.loadsOn.bed1Lamp) ? 'ผ่าน' : 'ตรวจสาย L → MR_LIN, N → MR_NIN, MR_LOUT → B1_L และ N → B1_N' });
+        checks.push({ label: '3. ต่อสวิตช์ผนังเดิมเข้าขั้ว Dry-Contact (S1/S2 ↔ SW_1/SW_2) ครบทั้ง 2 เส้น', pass: s1Linked && s2Linked, detail: (s1Linked && s2Linked) ? 'ผ่าน' : 'ตรวจสาย MR_S1 → SW_1 และ MR_S2 → SW_2 (ไม่นำ L/N เข้า S1/S2)' });
+    } else if (lesson.id === 'tuya_curtain_bed2') {
+        var cStop = solveCircuit(lesson, wires, { powerOn: true, curtainState: 'STOP' }, {});
+        var cOpen = solveCircuit(lesson, wires, { powerOn: true, curtainState: 'OPEN' }, cStop.coils);
+        var cClose = solveCircuit(lesson, wires, { powerOn: true, curtainState: 'CLOSE' }, cStop.coils);
+        checks.push({ label: '2. สวิตช์ม่าน Tuya ได้รับไฟเลี้ยง (L IN / N IN) และหยุดนิ่งที่สถานะ STOP', pass: !cStop.hasDanger && cStop.coils.CUR1 && !cStop.loadsOn.curtainOpen && !cStop.loadsOn.curtainClose, detail: cStop.coils.CUR1 ? 'ผ่าน' : 'ตรวจสาย L → CUR_L และ N → CUR_N' });
+        checks.push({ label: '3. คำสั่ง OPEN จ่ายไฟเฉพาะขาเปิดม่าน (M_OP)', pass: cOpen.loadsOn.curtainOpen && !cOpen.loadsOn.curtainClose, detail: cOpen.loadsOn.curtainOpen ? 'ผ่าน' : 'ตรวจสาย CUR_OP → M_OP และ N → M_N' });
+        checks.push({ label: '4. คำสั่ง CLOSE จ่ายไฟเฉพาะขาปิดม่าน (M_CL)', pass: !cClose.loadsOn.curtainOpen && cClose.loadsOn.curtainClose, detail: cClose.loadsOn.curtainClose ? 'ผ่าน' : 'ตรวจสาย CUR_CL → M_CL และ N → M_N' });
+    } else if (lesson.id === 'sonoff_pow_bath') {
+        var pOff = solveCircuit(lesson, wires, { powerOn: true, appSwitchOn: false }, {});
+        var pOn = solveCircuit(lesson, wires, { powerOn: true, appSwitchOn: true }, pOff.coils);
+        checks.push({ label: '2. SONOFF POWR320D ได้รับไฟเลี้ยง (L IN / N IN) และปิดน้ำอุ่นเมื่อสั่ง OFF', pass: !pOff.hasDanger && pOff.coils.POW1 && !pOff.loadsOn.bathHeater, detail: pOff.coils.POW1 ? 'ผ่าน' : 'ตรวจสาย L → PW_LIN และ N → PW_NIN' });
+        checks.push({ label: '3. เปิดผ่านแอปแล้วจ่ายทั้ง L OUT และ N OUT ให้เครื่องทำน้ำอุ่นห้องน้ำ (3,500W)', pass: Boolean(pOn.loadsOn.bathHeater), detail: pOn.loadsOn.bathHeater ? 'ผ่าน' : 'ตรวจสาย PW_LOUT → HT_L และ PW_NOUT → HT_N' });
+    } else if (lesson.id === 'tuya_leak_laundry') {
+        var dryOn = solveCircuit(lesson, wires, { powerOn: true, waterLeak: false }, {});
+        var wetOff = solveCircuit(lesson, wires, { powerOn: true, waterLeak: true }, dryOn.coils);
+        checks.push({ label: '2. ภาวะปกติ (พื้นแห้ง): Smart Plug จ่ายไฟให้เครื่องซักผ้าลานซักล้างทำงานได้', pass: !dryOn.hasDanger && dryOn.coils.PLUG1 && dryOn.loadsOn.laundryPower, detail: dryOn.loadsOn.laundryPower ? 'ผ่าน' : 'ตรวจสาย L → PL_LIN, N → PL_NIN, PL_LOUT → WM_L และ N → WM_N' });
+        checks.push({ label: '3. ตรวจพบน้ำรั่ว: ระบบสั่งปลั๊กอัจฉริยะตัดไฟเครื่องซักผ้าอัตโนมัติ', pass: !wetOff.hasDanger && !wetOff.loadsOn.laundryPower, detail: !wetOff.loadsOn.laundryPower ? 'ผ่าน' : 'ต้องไม่ต่อไฟ L ตรงเข้า WM_L ข้ามปลั๊กอัจฉริยะ' });
+    } else if (lesson.id === 'sonoff_garage_gate') {
+        var gOff = solveCircuit(lesson, wires, { powerOn: true, appSwitchOn: false, gateOpen: false }, {});
+        var gLamp = solveCircuit(lesson, wires, { powerOn: true, appSwitchOn: true, gateOpen: false }, gOff.coils);
+        var gGate = solveCircuit(lesson, wires, { powerOn: true, appSwitchOn: false, gateOpen: true }, gOff.coils);
+        checks.push({ label: '2. CH1 (O1): เปิด-ปิดไฟที่จอดรถได้อิสระ', pass: !gOff.hasDanger && gOff.coils.DUAL1 && gLamp.loadsOn.garageLamp && !gLamp.loadsOn.garageGate, detail: gLamp.loadsOn.garageLamp ? 'ผ่าน' : 'ตรวจสาย DL_O1 → GL_L และ N → GL_N' });
+        checks.push({ label: '3. CH2 (O2): สั่งเปิด-ปิดประตูรั้วไฟฟ้าหน้าบ้านได้อิสระ', pass: !gGate.loadsOn.garageLamp && gGate.loadsOn.garageGate, detail: gGate.loadsOn.garageGate ? 'ผ่าน' : 'ตรวจสาย DL_O2 → GT_L และ N → GT_N' });
     }
 
     return {

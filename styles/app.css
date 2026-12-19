@@ -363,6 +363,11 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); }
 .phone-toggle.is-alarm { background: var(--red); color: #fff; border-color: transparent; }
 .alert-status { margin-top: 6px; font-size: 0.85rem; color: var(--muted); font-weight: 600; }
 .phone-box.is-alarm .alert-status { color: var(--red); }
+.meter-readout {
+    margin-top: 6px; padding: 10px 12px; border-radius: 9px; text-align: center;
+    background: #0b1220; color: #38bdf8; border: 1px solid #1e3a5f;
+    font-size: 0.96rem; font-weight: 800; letter-spacing: 0.04em;
+}
 .seg-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
 .seg-btn { padding: 7px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
 .seg-btn[aria-pressed="true"] { background: var(--cyan); color: #0f172a; border-color: transparent; }

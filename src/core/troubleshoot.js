@@ -147,6 +147,86 @@ var TROUBLESHOOT_SCENARIOS = [
         ],
         correctIndex: 1,
         explanation: 'SONOFF TX Gen2 เป็นสวิตช์อัจฉริยะแบบต้องใช้สาย Neutral (N IN) เพื่อเลี้ยงวงจรสัมผัสและโมดูล Matter หากสาย N → TX_N หลุด สวิตช์จะดับทั้งแผง'
+    },
+    {
+        id: 'ts_10_minir4_out',
+        lessonId: 'sonoff_minir4_bed',
+        title: 'MINIR4 ออนไลน์ปกติ แต่กดเปิดผ่านแอปแล้วไฟห้องนอน 1 ไม่ติด',
+        symptom: 'ไฟสถานะ Wi-Fi ของ MINIR4 ติดออนไลน์ปกติ แต่กดเปิดบนแอปแล้วหลอดไฟห้องนอน 1 ยังดับสนิท',
+        removeWire: { from: 'MR_LOUT', to: 'B1_L' },
+        testInputs: { powerOn: true, appSwitchOn: true },
+        choices: [
+            'ลืมต่อสาย N เข้าที่ขั้ว N IN ของ MINIR4',
+            'สายไฟขาออกจาก MINIR4(L OUT) → หลอดไฟห้องนอน 1(L) หลุด',
+            'ต้องต่อไฟ 220VAC เข้าขั้ว S1/S2 เพิ่ม',
+            'สวิตช์ผนังเดิมพัง'
+        ],
+        correctIndex: 1,
+        explanation: 'โมดูลมีไฟเลี้ยงแล้ว แต่สายจ่ายไฟออกจาก MR_LOUT → B1_L หลุด ทำให้ไม่มีไฟไปที่หลอดไฟห้องนอน 1'
+    },
+    {
+        id: 'ts_11_curtain_open',
+        lessonId: 'tuya_curtain_bed2',
+        title: 'กดปิดม่านได้ปกติ แต่กดเปิดม่านห้องนอน 2 ไม่ขยับ',
+        symptom: 'ปุ่ม CLOSE ทำงานปิดม่านได้ปกติ แต่พอกดปุ่ม OPEN มอเตอร์ม่านห้องนอน 2 นิ่งไม่ตอบสนอง',
+        removeWire: { from: 'CUR_OP', to: 'M_OP' },
+        testInputs: { powerOn: true, curtainState: 'OPEN' },
+        choices: [
+            'สาย Neutral (N) ของมอเตอร์หลุด',
+            'สายไฟเลี้ยงสวิตช์ม่าน (CUR_L) ขาด',
+            'สายสั่งเปิดม่าน CUR_OP → M_OP หลุดหรือไม่ครบวงจร',
+            'เบรกเกอร์เมนตัดไฟ'
+        ],
+        correctIndex: 2,
+        explanation: 'เนื่องจากสั่งปิดได้ แสดงว่าไฟเลี้ยงและสาย N ของมอเตอร์ปกติ ปัญหาอยู่ที่สายทิศทางเปิด CUR_OP → M_OP'
+    },
+    {
+        id: 'ts_12_pow_nout',
+        lessonId: 'sonoff_pow_bath',
+        title: 'POWR320D เปิดออนไลน์ปกติ แต่เครื่องทำน้ำอุ่นไม่ทำงาน (0 W)',
+        symptom: 'กดเปิดบนแอปแล้วสถานะขึ้น ON แต่หน้าจอวัดกำลังไฟยังแสดง 0 W และเครื่องทำน้ำอุ่นไม่ร้อน',
+        removeWire: { from: 'PW_NOUT', to: 'HT_N' },
+        testInputs: { powerOn: true, appSwitchOn: true },
+        choices: [
+            'สาย Neutral ขาออกจาก POWR320D(N OUT) → เครื่องทำน้ำอุ่น(N) หลุด',
+            'สาย L IN → PW_LIN หลุด',
+            'เครื่องทำน้ำอุ่นใช้ไฟ DC 5V',
+            'ต้องต่อสายดินเข้า N OUT'
+        ],
+        correctIndex: 0,
+        explanation: 'SONOFF POWR320D ต้องส่งทั้งไฟ L OUT และ N OUT ออกไปยังเครื่องทำน้ำอุ่น เมื่อสาย N OUT → HT_N หลุด กระแสไหลไม่ครบวงจร (0 W)'
+    },
+    {
+        id: 'ts_13_leak_plug',
+        lessonId: 'tuya_leak_laundry',
+        title: 'พื้นแห้งสนิทปกติ แต่เครื่องซักผ้าลานซักล้างไม่มีไฟเข้า',
+        symptom: 'ยังไม่ได้จำลองน้ำรั่วและเบรกเกอร์เปิดอยู่ แต่ปลั๊กอัจฉริยะไม่จ่ายไฟให้เครื่องซักผ้า',
+        removeWire: { from: 'PL_LOUT', to: 'WM_L' },
+        testInputs: { powerOn: true, waterLeak: false },
+        choices: [
+            'เซนเซอร์น้ำรั่วค้างอยู่ที่สถานะเปียก',
+            'สายจ่ายไฟออกจาก Smart Plug (PL_LOUT) → เครื่องซักผ้า(L) หลุด',
+            'ต้องเปิดสวิตช์ผนังห้องนั่งเล่นร่วมด้วย',
+            'เครื่องซักผ้าต่อไฟข้ามฝั่ง DC'
+        ],
+        correctIndex: 1,
+        explanation: 'เมื่อพื้นแห้ง ปลั๊กอัจฉริยะจะต่อวงจร L IN → L OUT ปกติ แต่สาย PL_LOUT → WM_L หลุด เครื่องซักผ้าจึงไม่มีไฟเข้า'
+    },
+    {
+        id: 'ts_14_garage_gate',
+        lessonId: 'sonoff_garage_gate',
+        title: 'ไฟที่จอดรถเปิดผ่านแอปได้ แต่ประตูรั้วไฟฟ้าไม่เปิด',
+        symptom: 'CH1 เปิดไฟโรงรถสว่างปกติ แต่เมื่อกดสั่งเปิดประตูรั้วไฟฟ้า (CH2) ประตูรั้วนิ่งไม่ขยับ',
+        removeWire: { from: 'DL_O2', to: 'GT_L' },
+        testInputs: { powerOn: true, appSwitchOn: true, gateOpen: true },
+        choices: [
+            'สายไฟเลี้ยง SONOFF Dual (DL_L/DL_N) หลุด',
+            'สาย Neutral ของไฟที่จอดรถ (GL_N) หลุด',
+            'สายเอาต์พุต CH2 จาก SONOFF Dual (O2) → มอเตอร์ประตูรั้ว(L) หลุด',
+            'ต้องใช้ Arduino เพิ่มในการสั่งประตูรั้ว'
+        ],
+        correctIndex: 2,
+        explanation: 'ไฟโรงรถ CH1 ยังทำงานได้แสดงว่าไฟเลี้ยง SONOFF Dual ปกติ ปัญหาอยู่ที่สายสั่งประตูรั้ว DL_O2 → GT_L'
     }
 ];
 

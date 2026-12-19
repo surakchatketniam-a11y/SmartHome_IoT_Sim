@@ -614,6 +614,246 @@ var LESSONS = [
             'ขั้นที่ 2 (ต่อสายออก 3 โซน): L1 → ไฟห้องนั่งเล่น(L), L2 → ไฟห้องครัว(L), L3 → ไฟระเบียงหน้าบ้าน(L)',
             'ขั้นที่ 3 (ต่อสาย Neutral กลับทุกหลอด): ต่อ N → LIV_N, KIT_N และ POR_N ให้ครบทั้ง 3 ดวง'
         ]
+    },
+    {
+        id: 'sonoff_minir4_bed',
+        number: '10',
+        level: 'Basic',
+        platform: 'SONOFF MINIR4 + สวิตช์ผนังเดิม',
+        shortTitle: 'ไฟห้องนอน 1 (MINIR4)',
+        title: 'ไฟห้องนอน 1 ด้วย SONOFF MINIR4 ต่อร่วมกับสวิตช์ผนังเดิม (S1/S2)',
+        description: 'ฝึกต่อรีเลย์จิ๋ว SONOFF MINIR4 ซ่อนหลังสวิตช์ผนังเดิมในห้องนอน 1 โดยแยกขั้วไฟบ้าน (L IN/N IN/L OUT) ออกจากขั้ว Dry-Contact (S1/S2) อย่างปลอดภัย',
+        floorRoom: 'bedroom1',
+        controls: { appSwitch: true, wallSwitch: true },
+        loads: [{ id: 'bed1Lamp', label: 'ไฟห้องนอน 1', room: 'bedroom1', type: 'lamp', lTerm: 'B1_L', nTerm: 'B1_N' }],
+        components: [
+            { id: 'PWR', kind: 'power_ac', label: 'ไฟบ้าน 220VAC', sub: 'Main L / N', x: 32, y: 26, w: 140, h: 112 },
+            { id: 'MR1', kind: 'minir4', label: 'SONOFF MINIR4', sub: 'Wi-Fi • S1/S2 Dry Contact', x: 224, y: 26, w: 344, h: 112 },
+            { id: 'WALL_SW', kind: 'wall_switch', label: 'สวิตช์ผนังเดิม', sub: 'กดเปิด-ปิดหน้าห้องนอน 1', x: 620, y: 26, w: 220, h: 112 },
+            { id: 'LAMP_B1', kind: 'load_lamp', label: 'ไฟห้องนอน 1', sub: 'LED 220VAC', x: 318, y: 268, w: 244, h: 116 }
+        ],
+        terminals: [
+            { id: 'L', comp: 'PWR', label: 'L', x: 74, y: 122, role: 'live', domain: 'AC' },
+            { id: 'N', comp: 'PWR', label: 'N', x: 132, y: 122, role: 'neutral', domain: 'AC' },
+            { id: 'MR_LIN', comp: 'MR1', label: 'L IN', x: 270, y: 122, domain: 'AC' },
+            { id: 'MR_NIN', comp: 'MR1', label: 'N IN', x: 332, y: 122, domain: 'AC' },
+            { id: 'MR_LOUT', comp: 'MR1', label: 'L OUT', x: 394, y: 122, domain: 'AC' },
+            { id: 'MR_S1', comp: 'MR1', label: 'S1', x: 468, y: 122, domain: 'AC' },
+            { id: 'MR_S2', comp: 'MR1', label: 'S2', x: 526, y: 122, domain: 'AC' },
+            { id: 'SW_1', comp: 'WALL_SW', label: '1', x: 684, y: 122, domain: 'AC' },
+            { id: 'SW_2', comp: 'WALL_SW', label: '2', x: 774, y: 122, domain: 'AC' },
+            { id: 'B1_L', comp: 'LAMP_B1', label: 'L', x: 390, y: 294, domain: 'AC' },
+            { id: 'B1_N', comp: 'LAMP_B1', label: 'N', x: 490, y: 294, domain: 'AC' }
+        ],
+        contacts: [
+            { id: 'c_mr_out', from: 'MR_LIN', to: 'MR_LOUT', type: 'minir4_out', coil: 'MR1' },
+            { id: 'c_wall', from: 'SW_1', to: 'SW_2', type: 'wall_sw' }
+        ],
+        coils: [
+            { id: 'MR1', a1: 'MR_LIN', a2: 'MR_NIN', name: 'SONOFF MINIR4', domain: 'AC' }
+        ],
+        solutionWires: [
+            { from: 'L', to: 'MR_LIN', kind: 'ac_live' },
+            { from: 'N', to: 'MR_NIN', kind: 'ac_neutral' },
+            { from: 'MR_LOUT', to: 'B1_L', kind: 'ac_live' },
+            { from: 'N', to: 'B1_N', kind: 'ac_neutral' },
+            { from: 'MR_S1', to: 'SW_1', kind: 'signal' },
+            { from: 'MR_S2', to: 'SW_2', kind: 'signal' }
+        ],
+        hints: [
+            'ขั้นที่ 1 (ไฟเลี้ยง MINIR4): ต่อ L → MR_LIN และ N → MR_NIN',
+            'ขั้นที่ 2 (ต่อหลอดไฟห้องนอน 1): ต่อ MR_LOUT → B1_L และ N → B1_N',
+            'ขั้นที่ 3 (ต่อสวิตช์ผนังเดิม Dry Contact): ต่อ MR_S1 → SW_1 และ MR_S2 → SW_2 (ห้ามเอา L/N เข้า S1/S2)'
+        ]
+    },
+    {
+        id: 'tuya_curtain_bed2',
+        number: '11',
+        level: 'Basic',
+        platform: 'Tuya Smart Curtain Switch',
+        shortTitle: 'ม่านห้องนอน 2 (Tuya)',
+        title: 'ม่านไฟฟ้าอัตโนมัติห้องนอน 2 ด้วย Tuya Smart Curtain Switch (OPEN / STOP / CLOSE)',
+        description: 'ฝึกต่อสวิตช์ม่านอัจฉริยะ Tuya (Wi-Fi/Zigbee) จ่ายไฟแยกทิศทาง OPEN และ CLOSE ให้มอเตอร์ม่านหน้าต่างห้องนอน 2',
+        floorRoom: 'bedroom2',
+        controls: { curtainCtrl: true },
+        loads: [
+            { id: 'curtainOpen', label: 'มอเตอร์ม่าน (เปิด)', room: 'bedroom2', type: 'curtain', lTerm: 'M_OP', nTerm: 'M_N' },
+            { id: 'curtainClose', label: 'มอเตอร์ม่าน (ปิด)', room: 'bedroom2', type: 'curtain', lTerm: 'M_CL', nTerm: 'M_N' }
+        ],
+        components: [
+            { id: 'PWR', kind: 'power_ac', label: 'ไฟบ้าน 220VAC', sub: 'Main L / N', x: 48, y: 26, w: 156, h: 112 },
+            { id: 'CUR1', kind: 'curtain_switch', label: 'Tuya Curtain Switch', sub: 'OPEN / STOP / CLOSE', x: 292, y: 26, w: 340, h: 112 },
+            { id: 'MTR_CUR', kind: 'load_curtain', label: 'มอเตอร์ม่านห้องนอน 2', sub: 'Tubular Motor 220VAC', x: 288, y: 268, w: 324, h: 116 }
+        ],
+        terminals: [
+            { id: 'L', comp: 'PWR', label: 'L', x: 96, y: 122, role: 'live', domain: 'AC' },
+            { id: 'N', comp: 'PWR', label: 'N', x: 158, y: 122, role: 'neutral', domain: 'AC' },
+            { id: 'CUR_L', comp: 'CUR1', label: 'L IN', x: 350, y: 122, domain: 'AC' },
+            { id: 'CUR_N', comp: 'CUR1', label: 'N IN', x: 422, y: 122, domain: 'AC' },
+            { id: 'CUR_OP', comp: 'CUR1', label: 'OPEN', x: 500, y: 122, domain: 'AC' },
+            { id: 'CUR_CL', comp: 'CUR1', label: 'CLOSE', x: 576, y: 122, domain: 'AC' },
+            { id: 'M_OP', comp: 'MTR_CUR', label: 'OPEN', x: 368, y: 294, domain: 'AC' },
+            { id: 'M_CL', comp: 'MTR_CUR', label: 'CLOSE', x: 450, y: 294, domain: 'AC' },
+            { id: 'M_N', comp: 'MTR_CUR', label: 'N', x: 532, y: 294, domain: 'AC' }
+        ],
+        contacts: [
+            { id: 'c_cur_op', from: 'CUR_L', to: 'CUR_OP', type: 'curtain_open', coil: 'CUR1' },
+            { id: 'c_cur_cl', from: 'CUR_L', to: 'CUR_CL', type: 'curtain_close', coil: 'CUR1' }
+        ],
+        coils: [
+            { id: 'CUR1', a1: 'CUR_L', a2: 'CUR_N', name: 'Tuya Curtain Switch', domain: 'AC' }
+        ],
+        solutionWires: [
+            { from: 'L', to: 'CUR_L', kind: 'ac_live' },
+            { from: 'N', to: 'CUR_N', kind: 'ac_neutral' },
+            { from: 'CUR_OP', to: 'M_OP', kind: 'ac_live' },
+            { from: 'CUR_CL', to: 'M_CL', kind: 'ac_live' },
+            { from: 'N', to: 'M_N', kind: 'ac_neutral' }
+        ],
+        hints: [
+            'ขั้นที่ 1 (จ่ายไฟเลี้ยงสวิตช์ม่าน): ต่อ L → CUR_L และ N → CUR_N',
+            'ขั้นที่ 2 (ต่อทิศทางมอเตอร์): ต่อ CUR_OP → M_OP (เปิด) และ CUR_CL → M_CL (ปิด)',
+            'ขั้นที่ 3 (สาย Neutral มอเตอร์): ต่อ N → M_N ให้ครบวงจร'
+        ]
+    },
+    {
+        id: 'sonoff_pow_bath',
+        number: '12',
+        level: 'Basic',
+        platform: 'SONOFF POWR320D (20A)',
+        shortTitle: 'น้ำอุ่นห้องน้ำ (POWR320D)',
+        title: 'ควบคุมและวัดกำลังไฟเครื่องทำน้ำอุ่นห้องน้ำด้วย SONOFF POWR320D (20A)',
+        description: 'ฝึกต่อสวิตช์กำลังสูง 20A พร้อมจอวัดวัตต์/แอมป์จริง (ผ่านทั้งสาย L และ N) เพื่อคุมเครื่องทำน้ำอุ่นในห้องน้ำอย่างปลอดภัย',
+        floorRoom: 'bathroom',
+        controls: { appSwitch: true, powerMeter: true },
+        loads: [{ id: 'bathHeater', label: 'เครื่องทำน้ำอุ่น (3,500W)', room: 'bathroom', type: 'heater', lTerm: 'HT_L', nTerm: 'HT_N' }],
+        components: [
+            { id: 'PWR', kind: 'power_ac', label: 'ไฟบ้าน 220VAC', sub: 'Main 20A L / N', x: 42, y: 26, w: 156, h: 112 },
+            { id: 'POW1', kind: 'powr320d', label: 'SONOFF POWR320D', sub: '20A Power Meter (L & N Out)', x: 298, y: 26, w: 320, h: 112 },
+            { id: 'HEATER1', kind: 'load_heater', label: 'เครื่องทำน้ำอุ่นห้องน้ำ', sub: '3,500W • 15.9A', x: 300, y: 268, w: 280, h: 116 }
+        ],
+        terminals: [
+            { id: 'L', comp: 'PWR', label: 'L', x: 88, y: 122, role: 'live', domain: 'AC' },
+            { id: 'N', comp: 'PWR', label: 'N', x: 152, y: 122, role: 'neutral', domain: 'AC' },
+            { id: 'PW_LIN', comp: 'POW1', label: 'L IN', x: 350, y: 122, domain: 'AC' },
+            { id: 'PW_NIN', comp: 'POW1', label: 'N IN', x: 422, y: 122, domain: 'AC' },
+            { id: 'PW_LOUT', comp: 'POW1', label: 'L OUT', x: 494, y: 122, domain: 'AC' },
+            { id: 'PW_NOUT', comp: 'POW1', label: 'N OUT', x: 566, y: 122, domain: 'AC' },
+            { id: 'HT_L', comp: 'HEATER1', label: 'L', x: 390, y: 294, domain: 'AC' },
+            { id: 'HT_N', comp: 'HEATER1', label: 'N', x: 490, y: 294, domain: 'AC' }
+        ],
+        contacts: [
+            { id: 'c_pow_l', from: 'PW_LIN', to: 'PW_LOUT', type: 'app_no_coil', coil: 'POW1' },
+            { id: 'c_pow_n', from: 'PW_NIN', to: 'PW_NOUT', type: 'always' }
+        ],
+        coils: [
+            { id: 'POW1', a1: 'PW_LIN', a2: 'PW_NIN', name: 'SONOFF POWR320D', domain: 'AC' }
+        ],
+        solutionWires: [
+            { from: 'L', to: 'PW_LIN', kind: 'ac_live' },
+            { from: 'N', to: 'PW_NIN', kind: 'ac_neutral' },
+            { from: 'PW_LOUT', to: 'HT_L', kind: 'ac_live' },
+            { from: 'PW_NOUT', to: 'HT_N', kind: 'ac_neutral' }
+        ],
+        hints: [
+            'ขั้นที่ 1 (ไฟเข้า POWR320D): ต่อ L → PW_LIN และ N → PW_NIN',
+            'ขั้นที่ 2 (ไฟออกไปเครื่องทำน้ำอุ่นผ่านมิเตอร์): ต่อ PW_LOUT → HT_L และ PW_NOUT → HT_N'
+        ]
+    },
+    {
+        id: 'tuya_leak_laundry',
+        number: '13',
+        level: 'Basic',
+        platform: 'Tuya Water Leak + Smart Plug 16A',
+        shortTitle: 'กันน้ำรั่วลานซักล้าง (Tuya)',
+        title: 'ระบบตัดไฟเครื่องซักผ้าอัตโนมัติเมื่อน้ำรั่วด้วย Tuya Leak Sensor + Smart Plug',
+        description: 'ฝึกสร้างระบบป้องกันน้ำรั่วในลานซักล้าง: ปกติจ่ายไฟให้เครื่องซักผ้าทำงาน แต่ทันทีที่เซนเซอร์ Tuya ตรวจพบน้ำรั่ว ระบบจะสั่งปลั๊กอัจฉริยะตัดไฟทันที!',
+        floorRoom: 'laundry',
+        controls: { waterLeakSensor: true },
+        loads: [{ id: 'laundryPower', label: 'เครื่องซักผ้า (ลานซักล้าง)', room: 'laundry', type: 'washer', lTerm: 'WM_L', nTerm: 'WM_N' }],
+        components: [
+            { id: 'PWR', kind: 'power_ac', label: 'ไฟบ้าน 220VAC', sub: 'Main L / N', x: 42, y: 26, w: 156, h: 112 },
+            { id: 'PLUG1', kind: 'smart_plug', label: 'Tuya Smart Plug 16A', sub: 'NC: น้ำรั่ว → ตัดไฟทันที', x: 302, y: 26, w: 296, h: 112 },
+            { id: 'WASHER1', kind: 'load_washer', label: 'เครื่องซักผ้า', sub: 'โซนลานซักล้างหลังบ้าน', x: 306, y: 268, w: 268, h: 116 }
+        ],
+        terminals: [
+            { id: 'L', comp: 'PWR', label: 'L', x: 92, y: 122, role: 'live', domain: 'AC' },
+            { id: 'N', comp: 'PWR', label: 'N', x: 150, y: 122, role: 'neutral', domain: 'AC' },
+            { id: 'PL_LIN', comp: 'PLUG1', label: 'L IN', x: 366, y: 122, domain: 'AC' },
+            { id: 'PL_NIN', comp: 'PLUG1', label: 'N IN', x: 450, y: 122, domain: 'AC' },
+            { id: 'PL_LOUT', comp: 'PLUG1', label: 'L OUT', x: 534, y: 122, domain: 'AC' },
+            { id: 'WM_L', comp: 'WASHER1', label: 'L', x: 390, y: 294, domain: 'AC' },
+            { id: 'WM_N', comp: 'WASHER1', label: 'N', x: 490, y: 294, domain: 'AC' }
+        ],
+        contacts: [
+            { id: 'c_plug_nc', from: 'PL_LIN', to: 'PL_LOUT', type: 'leak_cut_nc', coil: 'PLUG1' }
+        ],
+        coils: [
+            { id: 'PLUG1', a1: 'PL_LIN', a2: 'PL_NIN', name: 'Tuya Smart Plug 16A', domain: 'AC' }
+        ],
+        solutionWires: [
+            { from: 'L', to: 'PL_LIN', kind: 'ac_live' },
+            { from: 'N', to: 'PL_NIN', kind: 'ac_neutral' },
+            { from: 'PL_LOUT', to: 'WM_L', kind: 'ac_live' },
+            { from: 'N', to: 'WM_N', kind: 'ac_neutral' }
+        ],
+        hints: [
+            'ขั้นที่ 1 (ไฟเลี้ยงปลั๊กอัจฉริยะ): ต่อ L → PL_LIN และ N → PL_NIN',
+            'ขั้นที่ 2 (ต่อออกไปเครื่องซักผ้า): ต่อ PL_LOUT → WM_L และ N → WM_N (เมื่อจำลองน้ำรั่วระบบจะตัดไฟให้เอง)'
+        ]
+    },
+    {
+        id: 'sonoff_garage_gate',
+        number: '14',
+        level: 'Basic',
+        platform: 'SONOFF Dual Smart Relay',
+        shortTitle: 'ที่จอดรถ & ประตูรั้วไฟฟ้า',
+        title: 'ควบคุมประตูรั้วไฟฟ้าและไฟที่จอดรถด้วย SONOFF Dual Smart Relay (2-CH)',
+        description: 'ปิดท้ายบ้านทั้งหลัง! คุมทั้งไฟโรงรถ (CH1) และมอเตอร์ประตูรั้วหน้าบ้าน (CH2) ผ่านแอปมือถือจากในรถได้ทันที',
+        floorRoom: 'garage',
+        controls: { appSwitch: true, gateCtrl: true },
+        loads: [
+            { id: 'garageLamp', label: 'ไฟที่จอดรถ (CH1)', room: 'garage', type: 'lamp', lTerm: 'GL_L', nTerm: 'GL_N' },
+            { id: 'garageGate', label: 'ประตูรั้วไฟฟ้า (CH2)', room: 'garage', type: 'gate', lTerm: 'GT_L', nTerm: 'GT_N' }
+        ],
+        components: [
+            { id: 'PWR', kind: 'power_ac', label: 'ไฟบ้าน 220VAC', sub: 'Main L / N', x: 36, y: 26, w: 148, h: 112 },
+            { id: 'DUAL1', kind: 'smart_relay_2ch', label: 'SONOFF Dual (2-CH)', sub: 'CH1: ไฟโรงรถ • CH2: ประตูรั้ว', x: 256, y: 26, w: 360, h: 112 },
+            { id: 'LAMP_G', kind: 'load_lamp', label: 'ไฟที่จอดรถ', sub: 'LED 220VAC (CH1)', x: 142, y: 268, w: 236, h: 116 },
+            { id: 'GATE_M', kind: 'load_gate', label: 'มอเตอร์ประตูรั้วไฟฟ้า', sub: 'Auto Gate 220VAC (CH2)', x: 478, y: 268, w: 264, h: 116 }
+        ],
+        terminals: [
+            { id: 'L', comp: 'PWR', label: 'L', x: 80, y: 122, role: 'live', domain: 'AC' },
+            { id: 'N', comp: 'PWR', label: 'N', x: 142, y: 122, role: 'neutral', domain: 'AC' },
+            { id: 'DL_L', comp: 'DUAL1', label: 'L IN', x: 312, y: 122, domain: 'AC' },
+            { id: 'DL_N', comp: 'DUAL1', label: 'N IN', x: 386, y: 122, domain: 'AC' },
+            { id: 'DL_O1', comp: 'DUAL1', label: 'O1', x: 468, y: 122, domain: 'AC' },
+            { id: 'DL_O2', comp: 'DUAL1', label: 'O2', x: 548, y: 122, domain: 'AC' },
+            { id: 'GL_L', comp: 'LAMP_G', label: 'L', x: 214, y: 294, domain: 'AC' },
+            { id: 'GL_N', comp: 'LAMP_G', label: 'N', x: 310, y: 294, domain: 'AC' },
+            { id: 'GT_L', comp: 'GATE_M', label: 'L', x: 558, y: 294, domain: 'AC' },
+            { id: 'GT_N', comp: 'GATE_M', label: 'N', x: 662, y: 294, domain: 'AC' }
+        ],
+        contacts: [
+            { id: 'c_dl1', from: 'DL_L', to: 'DL_O1', type: 'app_no_coil', coil: 'DUAL1' },
+            { id: 'c_dl2', from: 'DL_L', to: 'DL_O2', type: 'gate_no', coil: 'DUAL1' }
+        ],
+        coils: [
+            { id: 'DUAL1', a1: 'DL_L', a2: 'DL_N', name: 'SONOFF Dual 2-CH', domain: 'AC' }
+        ],
+        solutionWires: [
+            { from: 'L', to: 'DL_L', kind: 'ac_live' },
+            { from: 'N', to: 'DL_N', kind: 'ac_neutral' },
+            { from: 'DL_O1', to: 'GL_L', kind: 'ac_live' },
+            { from: 'N', to: 'GL_N', kind: 'ac_neutral' },
+            { from: 'DL_O2', to: 'GT_L', kind: 'ac_live' },
+            { from: 'N', to: 'GT_N', kind: 'ac_neutral' }
+        ],
+        hints: [
+            'ขั้นที่ 1 (ไฟเลี้ยง SONOFF Dual): ต่อ L → DL_L และ N → DL_N',
+            'ขั้นที่ 2 (CH1 ไฟที่จอดรถ): ต่อ DL_O1 → GL_L และ N → GL_N',
+            'ขั้นที่ 3 (CH2 ประตูรั้วไฟฟ้า): ต่อ DL_O2 → GT_L และ N → GT_N'
+        ]
     }
 ];
 
@@ -784,6 +1024,79 @@ var LESSON_GUIDES = {
             'เปิดเบรกเกอร์ แล้วลองแตะปุ่มสัมผัสทั้ง 3 ปุ่มบนหน้ากากกระจก TX Gen2 ดูไฟติด-ดับทีละห้องบนแปลนบ้าน!'
         ],
         safetyTip: 'ระวังอย่าต่อ L IN ชน N IN โดยตรง และอย่าใช้สวิตช์คุมโหลดเกิน 10A ต่อช่อง หรือเกิน 16A รวมทั้ง 3 ช่อง (PC+Glass Panel)'
+    },
+    sonoff_minir4_bed: {
+        overview: 'SONOFF MINIR4 (MINI Extreme) คือโมดูล Smart Relay Wi-Fi ขนาดจิ๋วที่ออกแบบมาให้ซ่อนหลังสวิตช์ผนังเดิมได้ ทำให้เจ้าของบ้านยังคงกดสวิตช์จริงหน้าห้องนอน 1 ได้ตามปกติ และยังสั่งเปิด-ปิดผ่านแอปมือถือได้ด้วย',
+        whyNeeded: 'เหมาะสำหรับบ้านที่อยากอัปเกรดเป็น Smart Home โดยไม่ทิ้งสวิตช์ผนังเดิม และไม่ต้องเดินสายควบคุมแบบ Arduino/ESP32',
+        keyParts: [
+            { name: 'ขั้ว L IN / N IN / L OUT', desc: 'ฝั่งไฟบ้าน 220VAC เลี้ยงโมดูลและจ่ายออกไปหลอดไฟห้องนอน 1' },
+            { name: 'ขั้ว S1 / S2 (Dry Contact)', desc: 'ต่อเข้ากับสวิตช์ผนังเดิมแบบหน้าสัมผัสแห้ง ไม่มีไฟ 220V ออกมาที่ปุ่มกด' },
+            { name: 'หลอดไฟห้องนอน 1', desc: 'รับไฟจาก L OUT และต่อกลับสาย N ให้ครบวงจร' }
+        ],
+        stepByStep: [
+            'ต่อไฟบ้าน 220VAC เข้าที่ L IN และ N IN ของ MINIR4',
+            'ต่อสายขาออก L OUT ไปที่หลอดไฟห้องนอน 1 (B1_L) และต่อสาย N เข้าหลอด (B1_N)',
+            'ต่อสวิตช์ผนังเดิม (SW_1, SW_2) เข้ากับขั้ว S1 และ S2 ของ MINIR4',
+            'เปิดเบรกเกอร์ แล้วลองสั่งเปิด-ปิดไฟห้องนอน 1 ทั้งจากแอปและปุ่มสวิตช์ผนัง'
+        ],
+        safetyTip: 'ห้ามนำสายไฟบ้าน L หรือ N มาต่อเข้าขั้ว S1/S2 เด็ดขาด เพราะอาจทำให้วงจรรับสัญญาณภายใน MINIR4 เสียหายทันที'
+    },
+    tuya_curtain_bed2: {
+        overview: 'Tuya Smart Curtain Switch เป็นสวิตช์ควบคุมมอเตอร์ม่านไฟฟ้าแบบสำเร็จรูป รองรับคำสั่ง OPEN / STOP / CLOSE ทั้งจากหน้าสัมผัสและแอป Tuya Smart / Smart Life',
+        whyNeeded: 'ช่วยให้ตั้งเวลาเปิดม่านรับแสงแดดตอนเช้าและปิดม่านตอนค่ำในห้องนอน 2 ได้อัตโนมัติโดยไม่ต้องเขียนโปรแกรม',
+        keyParts: [
+            { name: 'Tuya Curtain Switch', desc: 'ต้องต่อไฟเลี้ยง L IN และ N IN แล้วเลือกจ่ายไฟออกเฉพาะขา OPEN หรือ CLOSE (ไม่จ่ายพร้อมกัน)' },
+            { name: 'มอเตอร์ม่าน (3 สาย)', desc: 'มีขั้ว OPEN, CLOSE และ Neutral (N) ร่วมสำหรับหมุนกลับทิศทาง' }
+        ],
+        stepByStep: [
+            'ต่อ L → CUR_L และ N → CUR_N เพื่อให้สวิตช์ม่านทำงานได้',
+            'ต่อ CUR_OP → M_OP (สายเปิด), CUR_CL → M_CL (สายปิด) และ N → M_N (สายร่วม)',
+            'เปิดเบรกเกอร์ แล้วกดปุ่ม OPEN / STOP / CLOSE ดูม่านหน้าต่างห้องนอน 2 ขยับจริง!'
+        ],
+        safetyTip: 'ห้ามต่อขา OPEN และ CLOSE เข้าหากันโดยตรง เพราะจะทำให้มอเตอร์ม่านลัดวงจรขดลวดเสียหาย'
+    },
+    sonoff_pow_bath: {
+        overview: 'SONOFF POWR320D เป็น Smart Relay กำลังสูง (20A) ที่มีหน้าจอ LCD วัดกำลังไฟฟ้า (W), แรงดัน (V) และกระแส (A) แบบเรียลไทม์ เหมาะสำหรับคุมโหลดหนักอย่างเครื่องทำน้ำอุ่นในห้องน้ำ',
+        whyNeeded: 'เครื่องทำน้ำอุ่น 3,500W กินกระแส ~15.9A ไม่สามารถใช้สวิตช์ไฟธรรมดา 10A ได้ การใช้ POWR320D ช่วยป้องกันโอเวอร์โหลดและช่วยตรวจสอบค่าไฟได้จริง',
+        keyParts: [
+            { name: 'POWR320D (20A)', desc: 'มีขั้วทั้ง L IN / N IN และ L OUT / N OUT เพื่อให้วงจรวัดกระแสทำงานแม่นยำ' },
+            { name: 'เครื่องทำน้ำอุ่น 3,500W', desc: 'โหลดความร้อนกำลังสูงในห้องน้ำ ต้องใช้เบรกเกอร์และ RCCB กันดูดร่วมด้วยเสมอ' }
+        ],
+        stepByStep: [
+            'ต่อไฟบ้าน 220VAC เข้าที่ PW_LIN และ PW_NIN',
+            'ต่อขาออกผ่านมิเตอร์ PW_LOUT → HT_L และ PW_NOUT → HT_N',
+            'เปิดเบรกเกอร์แล้วกดเปิดผ่านแอป สังเกตค่ากำลังไฟสด (3,500 W • 15.9 A) บนหน้าปัด!'
+        ],
+        safetyTip: 'งานติดตั้งเครื่องทำน้ำอุ่นจริงต้องเดินสายดิน (G) และมีเครื่องตัดไฟรั่ว (RCBO/RCCB 30mA) ทุกครั้งเพื่อความปลอดภัยสูงสุด'
+    },
+    tuya_leak_laundry: {
+        overview: 'ระบบป้องกันน้ำรั่วในลานซักล้าง ใช้เซนเซอร์ Tuya Water Leak (Zigbee/Wi-Fi) จับคู่อัตโนมัติ (Smart Scene) กับ Tuya Smart Plug 16A เพื่อตัดไฟเครื่องซักผ้าทันทีที่พบน้ำรั่ว',
+        whyNeeded: 'ลดความเสี่ยงไฟดูดและเครื่องใช้ไฟฟ้าเสียหายเมื่อท่อน้ำเครื่องซักผ้าหลุดหรือแตกในโซนลานซักล้างหลังบ้าน',
+        keyParts: [
+            { name: 'Tuya Smart Plug 16A', desc: 'ทำหน้าที่เป็นหน้าสัมผัสปกติปิด (NC) จ่ายไฟให้เครื่องซักผ้าในภาวะปกติ และตัดไฟเมื่อเกิดเหตุน้ำรั่ว' },
+            { name: 'Tuya Water Leak Sensor', desc: 'วางที่พื้นใกล้ท่อน้ำทิ้ง เมื่อน้ำสัมผัสขั้วโลหะจะส่งแจ้งเตือนเข้าแอปและสั่งตัดไฟปลั๊กทันที' }
+        ],
+        stepByStep: [
+            'ต่อ L → PL_LIN และ N → PL_NIN เพื่อเลี้ยงปลั๊กอัจฉริยะ',
+            'ต่อ PL_LOUT → เครื่องซักผ้า (WM_L) และ N → WM_N',
+            'เปิดเบรกเกอร์ (เครื่องซักผ้าทำงานปกติ) แล้วกดปุ่มจำลองน้ำรั่ว ดูระบบตัดไฟอัตโนมัติ!'
+        ],
+        safetyTip: 'ควรยกปลั๊กอัจฉริยะและจุดต่อไฟขึ้นสูงจากพื้นอย่างน้อย 30–50 ซม. เพื่อไม่ให้น้ำที่รั่วเข้าถึงตัวปลั๊กโดยตรง'
+    },
+    sonoff_garage_gate: {
+        overview: 'ปิดท้ายบ้านทั้งหลังด้วย SONOFF Dual Smart Relay (2-CH) เพื่อควบคุมทั้งไฟที่จอดรถ (CH1) และมอเตอร์ประตูรั้วไฟฟ้าหน้าบ้าน (CH2) ผ่านแอปมือถือได้จากในรถ',
+        whyNeeded: 'เพิ่มความสะดวกและความปลอดภัยเวลาขับรถกลับบ้านตอนกลางคืนหรือฝนตก ไม่ต้องลงจากรถมากดสวิตช์เอง',
+        keyParts: [
+            { name: 'SONOFF Dual (2-CH)', desc: 'แยกจ่ายไฟขาออกอิสระ 2 ช่อง (O1 = ไฟโรงรถ, O2 = ประตูรั้วไฟฟ้า)' },
+            { name: 'ไฟที่จอดรถ & ประตูรั้ว', desc: 'ต่อสาย N ร่วมกลับมายังแหล่งจ่ายให้ครบวงจรทั้ง 2 โหลด' }
+        ],
+        stepByStep: [
+            'ต่อไฟเลี้ยง L → DL_L และ N → DL_N เข้าที่ SONOFF Dual',
+            'ต่อ CH1: DL_O1 → GL_L และ N → GL_N (ไฟที่จอดรถ)',
+            'ต่อ CH2: DL_O2 → GT_L และ N → GT_N (มอเตอร์ประตูรั้วไฟฟ้า)',
+            'เปิดเบรกเกอร์ แล้วลองสั่งเปิดไฟโรงรถและเปิดประตูรั้วหน้าบ้านบนแปลนบ้าน!'
+        ],
+        safetyTip: 'ควรติดตั้งสวิตช์และกล่องควบคุมโรงรถในจุดที่กันฝนสาดได้ (กล่องกันน้ำ IP65)'
     }
 };
 
@@ -822,7 +1135,17 @@ var BOM_CATALOG = {
     load_buzzer: { name: 'Active Buzzer 5V', spec: 'เสียงเตือนภัยต่อเนื่อง 85dB', domain: 'DC 5V', estPrice: 25, note: 'ต่อขั้ว + / - ให้ถูกฝั่ง' },
     relay_module: { name: '5V Relay Module (1-Channel)', spec: 'Coil 5V / Contact 250VAC 10A', domain: 'DC ↔ AC', estPrice: 45, note: 'แยกฝั่ง DC/AC เพื่อความปลอดภัย' },
     relay_module_2ch: { name: '5V Relay Module (2-Channel)', spec: 'Coil 5V / 2x Contact 250VAC 10A', domain: 'DC ↔ AC', estPrice: 75, note: 'แยกคุม CH1 (แอร์) และ CH2 (ไฟ)' },
-    tx_switch_3g: { name: 'SONOFF TX Gen2 (3-Gang Matter)', spec: '100-240VAC 10A/gang (รวม 16A) PC+Glass', domain: 'AC 220V', estPrice: 690, note: 'ขนาด 120×74mm ต้องเดินสาย Neutral (N)' }
+    tx_switch_3g: { name: 'SONOFF TX Gen2 (3-Gang Matter)', spec: '100-240VAC 10A/gang (รวม 16A) PC+Glass', domain: 'AC 220V', estPrice: 690, note: 'ขนาด 120×74mm ต้องเดินสาย Neutral (N)' },
+    minir4: { name: 'SONOFF MINIR4 (MINI Extreme)', spec: 'Wi-Fi 10A • รองรับ S1/S2 Dry Contact', domain: 'AC 220V', estPrice: 320, note: 'ซ่อนหลังสวิตช์ผนังเดิมได้' },
+    wall_switch: { name: 'สวิตช์ผนังแบบกดติด-กดดับ', spec: '1-Gang Mechanical Wall Switch', domain: 'AC 220V', estPrice: 65, note: 'ต่อเข้าขั้ว S1/S2 ของ MINIR4' },
+    curtain_switch: { name: 'Tuya Smart Curtain Switch', spec: 'Wi-Fi/Zigbee OPEN/STOP/CLOSE 220VAC', domain: 'AC 220V', estPrice: 550, note: 'สำหรับมอเตอร์ม่าน 3 สาย' },
+    load_curtain: { name: 'มอเตอร์ม่านไฟฟ้า', spec: '220VAC Tubular Motor (OPEN/CLOSE/N)', domain: 'AC 220V', estPrice: 1450, note: 'ติดตั้งบริเวณหน้าต่างห้องนอน 2' },
+    powr320d: { name: 'SONOFF POWR320D (20A)', spec: '20A Power Monitoring LCD (L&N Out)', domain: 'AC 220V', estPrice: 650, note: 'วัดกำลังไฟสดสำหรับโหลดหนัก' },
+    load_heater: { name: 'เครื่องทำน้ำอุ่นห้องน้ำ (โหลดจำลอง)', spec: '220VAC 3,500W (~15.9A)', domain: 'AC 220V', estPrice: 0, note: 'ติดตั้งร่วมกับ RCBO กันดูด' },
+    smart_plug: { name: 'Tuya Smart Plug 16A + Leak Sensor', spec: 'Wi-Fi/Zigbee 16A + Water Leak Probe', domain: 'AC 220V', estPrice: 490, note: 'ตั้งฉากตัดไฟอัตโนมัติเมื่อน้ำรั่ว' },
+    load_washer: { name: 'เครื่องซักผ้า (โหลดจำลอง)', spec: '220VAC 10A โซนลานซักล้าง', domain: 'AC 220V', estPrice: 0, note: 'โหลดจริงภายในบ้าน' },
+    smart_relay_2ch: { name: 'SONOFF Dual Smart Relay (2-CH)', spec: 'Wi-Fi 220VAC 2x Output (O1/O2)', domain: 'AC 220V', estPrice: 420, note: 'แยกคุมไฟโรงรถและประตูรั้ว' },
+    load_gate: { name: 'มอเตอร์ประตูรั้วไฟฟ้า (โหลดจำลอง)', spec: '220VAC Auto Gate Motor', domain: 'AC 220V', estPrice: 0, note: 'ประตูรั้วบานคู่หน้าบ้าน' }
 };
 
 function getLessonBom(lesson) {
@@ -1055,6 +1378,86 @@ var TROUBLESHOOT_SCENARIOS = [
         ],
         correctIndex: 1,
         explanation: 'SONOFF TX Gen2 เป็นสวิตช์อัจฉริยะแบบต้องใช้สาย Neutral (N IN) เพื่อเลี้ยงวงจรสัมผัสและโมดูล Matter หากสาย N → TX_N หลุด สวิตช์จะดับทั้งแผง'
+    },
+    {
+        id: 'ts_10_minir4_out',
+        lessonId: 'sonoff_minir4_bed',
+        title: 'MINIR4 ออนไลน์ปกติ แต่กดเปิดผ่านแอปแล้วไฟห้องนอน 1 ไม่ติด',
+        symptom: 'ไฟสถานะ Wi-Fi ของ MINIR4 ติดออนไลน์ปกติ แต่กดเปิดบนแอปแล้วหลอดไฟห้องนอน 1 ยังดับสนิท',
+        removeWire: { from: 'MR_LOUT', to: 'B1_L' },
+        testInputs: { powerOn: true, appSwitchOn: true },
+        choices: [
+            'ลืมต่อสาย N เข้าที่ขั้ว N IN ของ MINIR4',
+            'สายไฟขาออกจาก MINIR4(L OUT) → หลอดไฟห้องนอน 1(L) หลุด',
+            'ต้องต่อไฟ 220VAC เข้าขั้ว S1/S2 เพิ่ม',
+            'สวิตช์ผนังเดิมพัง'
+        ],
+        correctIndex: 1,
+        explanation: 'โมดูลมีไฟเลี้ยงแล้ว แต่สายจ่ายไฟออกจาก MR_LOUT → B1_L หลุด ทำให้ไม่มีไฟไปที่หลอดไฟห้องนอน 1'
+    },
+    {
+        id: 'ts_11_curtain_open',
+        lessonId: 'tuya_curtain_bed2',
+        title: 'กดปิดม่านได้ปกติ แต่กดเปิดม่านห้องนอน 2 ไม่ขยับ',
+        symptom: 'ปุ่ม CLOSE ทำงานปิดม่านได้ปกติ แต่พอกดปุ่ม OPEN มอเตอร์ม่านห้องนอน 2 นิ่งไม่ตอบสนอง',
+        removeWire: { from: 'CUR_OP', to: 'M_OP' },
+        testInputs: { powerOn: true, curtainState: 'OPEN' },
+        choices: [
+            'สาย Neutral (N) ของมอเตอร์หลุด',
+            'สายไฟเลี้ยงสวิตช์ม่าน (CUR_L) ขาด',
+            'สายสั่งเปิดม่าน CUR_OP → M_OP หลุดหรือไม่ครบวงจร',
+            'เบรกเกอร์เมนตัดไฟ'
+        ],
+        correctIndex: 2,
+        explanation: 'เนื่องจากสั่งปิดได้ แสดงว่าไฟเลี้ยงและสาย N ของมอเตอร์ปกติ ปัญหาอยู่ที่สายทิศทางเปิด CUR_OP → M_OP'
+    },
+    {
+        id: 'ts_12_pow_nout',
+        lessonId: 'sonoff_pow_bath',
+        title: 'POWR320D เปิดออนไลน์ปกติ แต่เครื่องทำน้ำอุ่นไม่ทำงาน (0 W)',
+        symptom: 'กดเปิดบนแอปแล้วสถานะขึ้น ON แต่หน้าจอวัดกำลังไฟยังแสดง 0 W และเครื่องทำน้ำอุ่นไม่ร้อน',
+        removeWire: { from: 'PW_NOUT', to: 'HT_N' },
+        testInputs: { powerOn: true, appSwitchOn: true },
+        choices: [
+            'สาย Neutral ขาออกจาก POWR320D(N OUT) → เครื่องทำน้ำอุ่น(N) หลุด',
+            'สาย L IN → PW_LIN หลุด',
+            'เครื่องทำน้ำอุ่นใช้ไฟ DC 5V',
+            'ต้องต่อสายดินเข้า N OUT'
+        ],
+        correctIndex: 0,
+        explanation: 'SONOFF POWR320D ต้องส่งทั้งไฟ L OUT และ N OUT ออกไปยังเครื่องทำน้ำอุ่น เมื่อสาย N OUT → HT_N หลุด กระแสไหลไม่ครบวงจร (0 W)'
+    },
+    {
+        id: 'ts_13_leak_plug',
+        lessonId: 'tuya_leak_laundry',
+        title: 'พื้นแห้งสนิทปกติ แต่เครื่องซักผ้าลานซักล้างไม่มีไฟเข้า',
+        symptom: 'ยังไม่ได้จำลองน้ำรั่วและเบรกเกอร์เปิดอยู่ แต่ปลั๊กอัจฉริยะไม่จ่ายไฟให้เครื่องซักผ้า',
+        removeWire: { from: 'PL_LOUT', to: 'WM_L' },
+        testInputs: { powerOn: true, waterLeak: false },
+        choices: [
+            'เซนเซอร์น้ำรั่วค้างอยู่ที่สถานะเปียก',
+            'สายจ่ายไฟออกจาก Smart Plug (PL_LOUT) → เครื่องซักผ้า(L) หลุด',
+            'ต้องเปิดสวิตช์ผนังห้องนั่งเล่นร่วมด้วย',
+            'เครื่องซักผ้าต่อไฟข้ามฝั่ง DC'
+        ],
+        correctIndex: 1,
+        explanation: 'เมื่อพื้นแห้ง ปลั๊กอัจฉริยะจะต่อวงจร L IN → L OUT ปกติ แต่สาย PL_LOUT → WM_L หลุด เครื่องซักผ้าจึงไม่มีไฟเข้า'
+    },
+    {
+        id: 'ts_14_garage_gate',
+        lessonId: 'sonoff_garage_gate',
+        title: 'ไฟที่จอดรถเปิดผ่านแอปได้ แต่ประตูรั้วไฟฟ้าไม่เปิด',
+        symptom: 'CH1 เปิดไฟโรงรถสว่างปกติ แต่เมื่อกดสั่งเปิดประตูรั้วไฟฟ้า (CH2) ประตูรั้วนิ่งไม่ขยับ',
+        removeWire: { from: 'DL_O2', to: 'GT_L' },
+        testInputs: { powerOn: true, appSwitchOn: true, gateOpen: true },
+        choices: [
+            'สายไฟเลี้ยง SONOFF Dual (DL_L/DL_N) หลุด',
+            'สาย Neutral ของไฟที่จอดรถ (GL_N) หลุด',
+            'สายเอาต์พุต CH2 จาก SONOFF Dual (O2) → มอเตอร์ประตูรั้ว(L) หลุด',
+            'ต้องใช้ Arduino เพิ่มในการสั่งประตูรั้ว'
+        ],
+        correctIndex: 2,
+        explanation: 'ไฟโรงรถ CH1 ยังทำงานได้แสดงว่าไฟเลี้ยง SONOFF Dual ปกติ ปัญหาอยู่ที่สายสั่งประตูรั้ว DL_O2 → GT_L'
     }
 ];
 
@@ -1105,6 +1508,13 @@ function isContactClosed(ct, inputs, coils, dcVccNodes) {
         case 'tx_ch1': return Boolean(inp.txCh1 && (!ct.coil || c[ct.coil]));
         case 'tx_ch2': return Boolean(inp.txCh2 && (!ct.coil || c[ct.coil]));
         case 'tx_ch3': return Boolean(inp.txCh3 && (!ct.coil || c[ct.coil]));
+        case 'app_no_coil': return Boolean(inp.appSwitchOn && (!ct.coil || c[ct.coil]));
+        case 'minir4_out': return Boolean((inp.appSwitchOn || inp.wallSwitchOn) && (!ct.coil || c[ct.coil]));
+        case 'wall_sw': return Boolean(inp.wallSwitchOn);
+        case 'curtain_open': return Boolean(inp.curtainState === 'OPEN' && (!ct.coil || c[ct.coil]));
+        case 'curtain_close': return Boolean(inp.curtainState === 'CLOSE' && (!ct.coil || c[ct.coil]));
+        case 'leak_cut_nc': return Boolean(!inp.waterLeak && (!ct.coil || c[ct.coil]));
+        case 'gate_no': return Boolean(inp.gateOpen && (!ct.coil || c[ct.coil]));
         case 'logic_gate_and': return Boolean(vcc[ct.inA] && vcc[ct.inB]);
         case 'coil_no': return Boolean(c[ct.coil]);
         case 'coil_nc': return !c[ct.coil];
@@ -1349,6 +1759,37 @@ function gradeWiring(lesson, wires) {
         checks.push({ label: '3. ปุ่ม 1 (L1): เปิดเฉพาะไฟห้องนั่งเล่น', pass: tx1.loadsOn.livingLamp && !tx1.loadsOn.kitchenLamp && !tx1.loadsOn.hallLamp, detail: (tx1.loadsOn.livingLamp && !tx1.loadsOn.kitchenLamp && !tx1.loadsOn.hallLamp) ? 'ผ่าน' : 'ตรวจสาย TX_L1 → LIV_L และ N → LIV_N' });
         checks.push({ label: '4. ปุ่ม 2 (L2): เปิดเฉพาะไฟห้องครัว / ทานอาหาร', pass: !tx2.loadsOn.livingLamp && tx2.loadsOn.kitchenLamp && !tx2.loadsOn.hallLamp, detail: (tx2.loadsOn.kitchenLamp && !tx2.loadsOn.livingLamp && !tx2.loadsOn.hallLamp) ? 'ผ่าน' : 'ตรวจสาย TX_L2 → KIT_L และ N → KIT_N' });
         checks.push({ label: '5. ปุ่ม 3 (L3): เปิดเฉพาะไฟระเบียงหน้าบ้าน', pass: !tx3.loadsOn.livingLamp && !tx3.loadsOn.kitchenLamp && tx3.loadsOn.hallLamp, detail: (tx3.loadsOn.hallLamp && !tx3.loadsOn.livingLamp && !tx3.loadsOn.kitchenLamp) ? 'ผ่าน' : 'ตรวจสาย TX_L3 → POR_L และ N → POR_N' });
+    } else if (lesson.id === 'sonoff_minir4_bed') {
+        var mrOff = solveCircuit(lesson, wires, { powerOn: true, appSwitchOn: false, wallSwitchOn: false }, {});
+        var mrApp = solveCircuit(lesson, wires, { powerOn: true, appSwitchOn: true, wallSwitchOn: false }, mrOff.coils);
+        var rawMr = buildAdjacency({ contacts: [] }, wires, {}, {});
+        var s1Linked = Boolean(bfsReachable(rawMr, 'MR_S1')['SW_1'] || bfsReachable(rawMr, 'MR_S1')['SW_2']);
+        var s2Linked = Boolean(bfsReachable(rawMr, 'MR_S2')['SW_1'] || bfsReachable(rawMr, 'MR_S2')['SW_2']);
+        checks.push({ label: '2. MINIR4 ได้รับไฟเลี้ยง (L IN / N IN) และเปิดไฟห้องนอน 1 ผ่านแอปได้', pass: !mrOff.hasDanger && mrOff.coils.MR1 && !mrOff.loadsOn.bed1Lamp && mrApp.loadsOn.bed1Lamp, detail: (mrOff.coils.MR1 && mrApp.loadsOn.bed1Lamp) ? 'ผ่าน' : 'ตรวจสาย L → MR_LIN, N → MR_NIN, MR_LOUT → B1_L และ N → B1_N' });
+        checks.push({ label: '3. ต่อสวิตช์ผนังเดิมเข้าขั้ว Dry-Contact (S1/S2 ↔ SW_1/SW_2) ครบทั้ง 2 เส้น', pass: s1Linked && s2Linked, detail: (s1Linked && s2Linked) ? 'ผ่าน' : 'ตรวจสาย MR_S1 → SW_1 และ MR_S2 → SW_2 (ไม่นำ L/N เข้า S1/S2)' });
+    } else if (lesson.id === 'tuya_curtain_bed2') {
+        var cStop = solveCircuit(lesson, wires, { powerOn: true, curtainState: 'STOP' }, {});
+        var cOpen = solveCircuit(lesson, wires, { powerOn: true, curtainState: 'OPEN' }, cStop.coils);
+        var cClose = solveCircuit(lesson, wires, { powerOn: true, curtainState: 'CLOSE' }, cStop.coils);
+        checks.push({ label: '2. สวิตช์ม่าน Tuya ได้รับไฟเลี้ยง (L IN / N IN) และหยุดนิ่งที่สถานะ STOP', pass: !cStop.hasDanger && cStop.coils.CUR1 && !cStop.loadsOn.curtainOpen && !cStop.loadsOn.curtainClose, detail: cStop.coils.CUR1 ? 'ผ่าน' : 'ตรวจสาย L → CUR_L และ N → CUR_N' });
+        checks.push({ label: '3. คำสั่ง OPEN จ่ายไฟเฉพาะขาเปิดม่าน (M_OP)', pass: cOpen.loadsOn.curtainOpen && !cOpen.loadsOn.curtainClose, detail: cOpen.loadsOn.curtainOpen ? 'ผ่าน' : 'ตรวจสาย CUR_OP → M_OP และ N → M_N' });
+        checks.push({ label: '4. คำสั่ง CLOSE จ่ายไฟเฉพาะขาปิดม่าน (M_CL)', pass: !cClose.loadsOn.curtainOpen && cClose.loadsOn.curtainClose, detail: cClose.loadsOn.curtainClose ? 'ผ่าน' : 'ตรวจสาย CUR_CL → M_CL และ N → M_N' });
+    } else if (lesson.id === 'sonoff_pow_bath') {
+        var pOff = solveCircuit(lesson, wires, { powerOn: true, appSwitchOn: false }, {});
+        var pOn = solveCircuit(lesson, wires, { powerOn: true, appSwitchOn: true }, pOff.coils);
+        checks.push({ label: '2. SONOFF POWR320D ได้รับไฟเลี้ยง (L IN / N IN) และปิดน้ำอุ่นเมื่อสั่ง OFF', pass: !pOff.hasDanger && pOff.coils.POW1 && !pOff.loadsOn.bathHeater, detail: pOff.coils.POW1 ? 'ผ่าน' : 'ตรวจสาย L → PW_LIN และ N → PW_NIN' });
+        checks.push({ label: '3. เปิดผ่านแอปแล้วจ่ายทั้ง L OUT และ N OUT ให้เครื่องทำน้ำอุ่นห้องน้ำ (3,500W)', pass: Boolean(pOn.loadsOn.bathHeater), detail: pOn.loadsOn.bathHeater ? 'ผ่าน' : 'ตรวจสาย PW_LOUT → HT_L และ PW_NOUT → HT_N' });
+    } else if (lesson.id === 'tuya_leak_laundry') {
+        var dryOn = solveCircuit(lesson, wires, { powerOn: true, waterLeak: false }, {});
+        var wetOff = solveCircuit(lesson, wires, { powerOn: true, waterLeak: true }, dryOn.coils);
+        checks.push({ label: '2. ภาวะปกติ (พื้นแห้ง): Smart Plug จ่ายไฟให้เครื่องซักผ้าลานซักล้างทำงานได้', pass: !dryOn.hasDanger && dryOn.coils.PLUG1 && dryOn.loadsOn.laundryPower, detail: dryOn.loadsOn.laundryPower ? 'ผ่าน' : 'ตรวจสาย L → PL_LIN, N → PL_NIN, PL_LOUT → WM_L และ N → WM_N' });
+        checks.push({ label: '3. ตรวจพบน้ำรั่ว: ระบบสั่งปลั๊กอัจฉริยะตัดไฟเครื่องซักผ้าอัตโนมัติ', pass: !wetOff.hasDanger && !wetOff.loadsOn.laundryPower, detail: !wetOff.loadsOn.laundryPower ? 'ผ่าน' : 'ต้องไม่ต่อไฟ L ตรงเข้า WM_L ข้ามปลั๊กอัจฉริยะ' });
+    } else if (lesson.id === 'sonoff_garage_gate') {
+        var gOff = solveCircuit(lesson, wires, { powerOn: true, appSwitchOn: false, gateOpen: false }, {});
+        var gLamp = solveCircuit(lesson, wires, { powerOn: true, appSwitchOn: true, gateOpen: false }, gOff.coils);
+        var gGate = solveCircuit(lesson, wires, { powerOn: true, appSwitchOn: false, gateOpen: true }, gOff.coils);
+        checks.push({ label: '2. CH1 (O1): เปิด-ปิดไฟที่จอดรถได้อิสระ', pass: !gOff.hasDanger && gOff.coils.DUAL1 && gLamp.loadsOn.garageLamp && !gLamp.loadsOn.garageGate, detail: gLamp.loadsOn.garageLamp ? 'ผ่าน' : 'ตรวจสาย DL_O1 → GL_L และ N → GL_N' });
+        checks.push({ label: '3. CH2 (O2): สั่งเปิด-ปิดประตูรั้วไฟฟ้าหน้าบ้านได้อิสระ', pass: !gGate.loadsOn.garageLamp && gGate.loadsOn.garageGate, detail: gGate.loadsOn.garageGate ? 'ผ่าน' : 'ตรวจสาย DL_O2 → GT_L และ N → GT_N' });
     }
 
     return {
@@ -1422,8 +1863,14 @@ function renderWorkbenchSvg(lesson, wires, sim, ui) {
                 (c.id === 'LAMP_LIV' && sim.loadsOn && sim.loadsOn.livingLamp) ||
                 (c.id === 'LAMP_KIT' && sim.loadsOn && sim.loadsOn.kitchenLamp) ||
                 (c.id === 'LAMP_POR' && sim.loadsOn && sim.loadsOn.hallLamp) ||
+                (c.id === 'LAMP_B1' && sim.loadsOn && sim.loadsOn.bed1Lamp) ||
+                (c.id === 'LAMP_G' && sim.loadsOn && sim.loadsOn.garageLamp) ||
                 (c.id === 'LAMP1' && ((sim.loadsOn && sim.loadsOn.livingLamp) || (sim.loadsOn && sim.loadsOn.hallLamp)))
             )) ||
+            (c.kind === 'load_curtain' && sim.loadsOn && (sim.loadsOn.curtainOpen || sim.loadsOn.curtainClose)) ||
+            (c.kind === 'load_heater' && sim.loadsOn && sim.loadsOn.bathHeater) ||
+            (c.kind === 'load_washer' && sim.loadsOn && sim.loadsOn.laundryPower) ||
+            (c.kind === 'load_gate' && sim.loadsOn && sim.loadsOn.garageGate) ||
             (c.kind === 'load_ac' && sim.loadsOn && sim.loadsOn.livingAC) ||
             (c.kind === 'load_fan' && sim.loadsOn && sim.loadsOn.livingFan) ||
             (c.kind === 'load_pump' && sim.loadsOn && sim.loadsOn.gardenPump) ||
@@ -1446,6 +1893,10 @@ function renderWorkbenchSvg(lesson, wires, sim, ui) {
                 ? ('L1:' + (ui.txCh1 ? 'ON' : 'OFF') + ' · L2:' + (ui.txCh2 ? 'ON' : 'OFF') + ' · L3:' + (ui.txCh3 ? 'ON' : 'OFF'))
                 : 'ไม่มีไฟเลี้ยง (เช็ค L/N)';
         }
+        if (c.kind === 'powr320d') subText = (sim.loadsOn && sim.loadsOn.bathHeater) ? 'LCD: 220V • 3,500W • 15.9A' : 'LCD: 220V • 0W • 0.0A';
+        if (c.kind === 'curtain_switch') subText = 'สถานะ: ' + (ui.curtainState || 'STOP');
+        if (c.kind === 'smart_plug') subText = ui.waterLeak ? 'LEAK! ตัดไฟอัตโนมัติ' : 'ปกติ (จ่ายไฟเครื่องซักผ้า)';
+        if (c.kind === 'wall_switch') subText = ui.wallSwitchOn ? 'กดเปิด (ON)' : 'กดปิด (OFF)';
         if (c.kind === 'timer') subText = sim.coils && sim.coils.T1 ? (ui.timerDone ? 'TIME UP (ON)' : 'COUNTING...') : 'STANDBY';
 
         var isBottomRow = c.y >= 200;
@@ -1549,6 +2000,14 @@ function renderFloorPlanSvg(lesson, sim, ui) {
     var livingLampOn = Boolean(sim.loadsOn && sim.loadsOn.livingLamp);
     var kitchenLampOn = Boolean(sim.loadsOn && sim.loadsOn.kitchenLamp);
     var hallLampOn = Boolean(sim.loadsOn && sim.loadsOn.hallLamp);
+    var bed1LampOn = Boolean(sim.loadsOn && sim.loadsOn.bed1Lamp);
+    var curtainOpenOn = Boolean(sim.loadsOn && sim.loadsOn.curtainOpen);
+    var curtainCloseOn = Boolean(sim.loadsOn && sim.loadsOn.curtainClose);
+    var bathHeaterOn = Boolean(sim.loadsOn && sim.loadsOn.bathHeater);
+    var laundryPowerOn = Boolean(sim.loadsOn && sim.loadsOn.laundryPower);
+    var waterLeakOn = Boolean(lesson.controls && lesson.controls.waterLeakSensor && ui.waterLeak);
+    var garageLampOn = Boolean(sim.loadsOn && sim.loadsOn.garageLamp);
+    var garageGateOn = Boolean(sim.loadsOn && sim.loadsOn.garageGate);
     var livingAcOn = Boolean(sim.loadsOn && sim.loadsOn.livingAC);
     var livingFanOn = Boolean(sim.loadsOn && sim.loadsOn.livingFan);
     var alarmBuzzerOn = Boolean(sim.loadsOn && sim.loadsOn.alarmBuzzer);
@@ -1615,10 +2074,15 @@ function renderFloorPlanSvg(lesson, sim, ui) {
 
     // รั้วปูนสีขาวและเสารั้วรอบบ้าน
     out.push('<rect x="18" y="18" width="724" height="524" fill="none" stroke="#cbd5e1" stroke-width="5"/>');
-    // เปิดช่องประตูรั้วหน้าบ้าน (ที่จอดรถ)
+    // เปิดช่องประตูรั้วหน้าบ้าน (ที่จอดรถ — แกว่งเปิดกว้างได้จริงในบท 14)
     out.push('<line x1="158" y1="542" x2="282" y2="542" stroke="#d4d4d0" stroke-width="7"/>');
-    out.push('<line x1="160" y1="540" x2="205" y2="516" stroke="#64748b" stroke-width="3"/>');
-    out.push('<line x1="280" y1="540" x2="235" y2="516" stroke="#64748b" stroke-width="3"/>');
+    if (garageGateOn) {
+        out.push('<line x1="160" y1="540" x2="160" y2="492" stroke="#0284c7" stroke-width="3.6"/>');
+        out.push('<line x1="280" y1="540" x2="280" y2="492" stroke="#0284c7" stroke-width="3.6"/>');
+    } else {
+        out.push('<line x1="160" y1="540" x2="205" y2="516" stroke="#64748b" stroke-width="3"/>');
+        out.push('<line x1="280" y1="540" x2="235" y2="516" stroke="#64748b" stroke-width="3"/>');
+    }
     // เสารั้ว
     var pillars = [[18,18],[156,18],[376,18],[596,18],[742,18],[18,186],[18,370],[18,542],[156,542],[284,542],[512,542],[742,542],[742,186],[742,370]];
     pillars.forEach(function (p) {
@@ -1689,6 +2153,12 @@ function renderFloorPlanSvg(lesson, sim, ui) {
     }
     if (hallLampOn) {
         out.push('<rect x="280" y="426" width="160" height="42" fill="#fef08a" fill-opacity="0.28"/>');
+    }
+    if (bed1LampOn) {
+        out.push('<rect x="160" y="118" width="142" height="140" fill="#fef08a" fill-opacity="0.22"/>');
+    }
+    if (garageLampOn) {
+        out.push('<rect x="160" y="258" width="120" height="282" fill="#fef08a" fill-opacity="0.22"/>');
     }
 
     // ============ 6. เฟอร์นิเจอร์ภายในบ้าน (มองจากด้านบน) ============
@@ -1816,6 +2286,56 @@ function renderFloorPlanSvg(lesson, sim, ui) {
         }
         out.push('<circle cx="530" cy="216" r="12" class="fp-lamp' + (kitchenLampOn ? ' is-on' : '') + '"/>');
         out.push('<text x="530" y="219.5" text-anchor="middle" class="fp-lamp-icon">' + (kitchenLampOn ? 'ON' : '•') + '</text>');
+    }
+
+    // --- ห้องนอน 1: โคมไฟเพดาน (บท 10 SONOFF MINIR4) ---
+    if ((lesson.loads || []).some(function (ld) { return ld.id === 'bed1Lamp'; }) || bed1LampOn) {
+        if (bed1LampOn) {
+            out.push('<circle cx="222" cy="188" r="82" fill="url(#fpLampGlow)" class="fp-glow"/>');
+        }
+        out.push('<circle cx="222" cy="188" r="12" class="fp-lamp' + (bed1LampOn ? ' is-on' : '') + '"/>');
+        out.push('<text x="222" y="191.5" text-anchor="middle" class="fp-lamp-icon">' + (bed1LampOn ? 'ON' : '•') + '</text>');
+    }
+
+    // --- ห้องนอน 2: ม่านไฟฟ้าหน้าต่าง (บท 11 Tuya Curtain Switch) ---
+    if (lesson.controls && lesson.controls.curtainCtrl) {
+        var curLabel = curtainOpenOn ? 'ม่าน: เปิด' : (curtainCloseOn ? 'ม่าน: ปิด' : 'ม่าน: หยุด');
+        var cw = curtainOpenOn ? 9 : (curtainCloseOn ? 27 : 18);
+        out.push('<rect x="506" y="420" width="' + cw + '" height="11" rx="2" fill="#f59e0b" stroke="#78350f" stroke-width="1"/>');
+        out.push('<rect x="' + (560 - cw) + '" y="420" width="' + cw + '" height="11" rx="2" fill="#f59e0b" stroke="#78350f" stroke-width="1"/>');
+        out.push('<rect x="492" y="388" width="84" height="24" rx="7" class="fp-badge-box' + (curtainOpenOn || curtainCloseOn ? ' is-motion' : '') + '"/>');
+        out.push('<text x="534" y="404" text-anchor="middle" class="fp-badge-text">' + curLabel + '</text>');
+    }
+
+    // --- ห้องน้ำ: เครื่องทำน้ำอุ่น POWR320D (บท 12) ---
+    if ((lesson.loads || []).some(function (ld) { return ld.id === 'bathHeater'; }) || bathHeaterOn) {
+        out.push('<rect x="306" y="124" width="74" height="26" rx="7" class="fp-badge-box' + (bathHeaterOn ? ' is-alarm' : '') + '"/>');
+        out.push('<text x="343" y="141" text-anchor="middle" class="fp-badge-text">' + (bathHeaterOn ? '3,500W' : '0 W') + '</text>');
+        if (bathHeaterOn) {
+            out.push('<path d="M 318 164 Q 324 156 318 148 M 332 164 Q 338 156 332 148 M 346 164 Q 352 156 346 148" class="fp-cool-wave"/>');
+        }
+    }
+
+    // --- ลานซักล้าง: เซนเซอร์น้ำรั่ว + Smart Plug (บท 13) ---
+    if (lesson.controls && lesson.controls.waterLeakSensor) {
+        if (waterLeakOn) {
+            out.push('<ellipse cx="436" cy="100" rx="34" ry="13" fill="#38bdf8" fill-opacity="0.65" stroke="#0284c7" stroke-width="1.2"/>');
+        }
+        out.push('<rect x="382" y="48" width="110" height="26" rx="7" class="fp-badge-box' + (waterLeakOn ? ' is-alarm' : (laundryPowerOn ? ' is-motion' : '')) + '"/>');
+        out.push('<text x="437" y="65" text-anchor="middle" class="fp-badge-text">' + (waterLeakOn ? 'น้ำรั่ว! ตัดไฟ' : (laundryPowerOn ? 'ซักล้าง ON' : 'OFF')) + '</text>');
+    }
+
+    // --- ที่จอดรถ: ไฟโรงรถ & ประตูรั้วไฟฟ้า (บท 14) ---
+    if ((lesson.loads || []).some(function (ld) { return ld.id === 'garageLamp'; }) || garageLampOn) {
+        if (garageLampOn) {
+            out.push('<circle cx="220" cy="368" r="82" fill="url(#fpLampGlow)" class="fp-glow"/>');
+        }
+        out.push('<circle cx="220" cy="368" r="12" class="fp-lamp' + (garageLampOn ? ' is-on' : '') + '"/>');
+        out.push('<text x="220" y="371.5" text-anchor="middle" class="fp-lamp-icon">' + (garageLampOn ? 'ON' : '•') + '</text>');
+    }
+    if (lesson.controls && lesson.controls.gateCtrl) {
+        out.push('<rect x="172" y="468" width="96" height="24" rx="7" class="fp-badge-box' + (garageGateOn ? ' is-motion' : '') + '"/>');
+        out.push('<text x="220" y="484" text-anchor="middle" class="fp-badge-text">' + (garageGateOn ? 'ประตูเปิด' : 'ประตูปิด') + '</text>');
     }
 
     // --- ห้องนั่งเล่น: แอร์ติดผนัง + ลมเย็น ---
@@ -1954,6 +2474,10 @@ var appState = {
     txCh1: false,
     txCh2: false,
     txCh3: false,
+    wallSwitchOn: false,
+    curtainState: 'STOP',
+    waterLeak: false,
+    gateOpen: false,
     coils: {}
 };
 
@@ -2022,7 +2546,11 @@ function evaluateNow() {
         motionDetected: appState.motionDetected,
         txCh1: appState.txCh1,
         txCh2: appState.txCh2,
-        txCh3: appState.txCh3
+        txCh3: appState.txCh3,
+        wallSwitchOn: appState.wallSwitchOn,
+        curtainState: appState.curtainState,
+        waterLeak: appState.waterLeak,
+        gateOpen: appState.gateOpen
     }, appState.coils);
     appState.coils = sim.coils;
     return sim;
@@ -2052,6 +2580,10 @@ function switchLesson(id) {
     appState.txCh1 = false;
     appState.txCh2 = false;
     appState.txCh3 = false;
+    appState.wallSwitchOn = false;
+    appState.curtainState = 'STOP';
+    appState.waterLeak = false;
+    appState.gateOpen = false;
     appState.coils = {};
 }
 
@@ -2419,7 +2951,51 @@ function renderLabHtml() {
           '</div>'
         : '';
 
-    var auxSensorsHtml = timerHtml + tempHtml + ldrHtml + pirHtml + doorHtml + gasHtml + alertAppHtml + soilHtml;
+    var wallSwHtml = controls.wallSwitch
+        ? '<div class="sub-box">' +
+            '<div class="sub-head"><span>สวิตช์ผนังเดิม (S1/S2)</span><strong class="mono">' + (appState.wallSwitchOn ? 'ON' : 'OFF') + '</strong></div>' +
+            '<button type="button" class="phone-toggle' + (appState.wallSwitchOn ? ' is-on' : '') + '" data-ctrl="wall"' + (!appState.powerOn ? ' disabled' : '') + '>' +
+                (appState.wallSwitchOn ? 'กดเปิดอยู่ (กดเพื่อปิด)' : 'ปิดอยู่ (กดเปิดหน้าห้องนอน 1)') +
+            '</button>' +
+          '</div>'
+        : '';
+
+    var curtainHtml = controls.curtainCtrl
+        ? '<div class="sub-box">' +
+            '<div class="sub-head"><span>Tuya Curtain Switch (ม่านห้องนอน 2)</span><strong class="mono">' + escapeHtml(appState.curtainState) + '</strong></div>' +
+            '<div class="seg-row">' + ['OPEN', 'STOP', 'CLOSE'].map(function (st) {
+                return '<button type="button" class="seg-btn" data-curtain="' + st + '" aria-pressed="' + (appState.curtainState === st) + '"' + (!appState.powerOn ? ' disabled' : '') + '>' + (st === 'OPEN' ? 'เปิดม่าน' : (st === 'CLOSE' ? 'ปิดม่าน' : 'หยุด')) + '</button>';
+            }).join('') + '</div>' +
+          '</div>'
+        : '';
+
+    var meterOn = Boolean(sim.loadsOn && sim.loadsOn.bathHeater);
+    var meterHtml = controls.powerMeter
+        ? '<div class="sub-box phone-box">' +
+            '<div class="phone-head"><span>LCD POWR320D (20A)</span><span class="mono">' + (meterOn ? 'ACTIVE' : 'IDLE') + '</span></div>' +
+            '<div class="meter-readout mono">' + (appState.powerOn ? ('220 V  •  ' + (meterOn ? '3,500 W  •  15.9 A' : '0 W  •  0.0 A')) : 'OFFLINE') + '</div>' +
+          '</div>'
+        : '';
+
+    var leakHtml = controls.waterLeakSensor
+        ? '<div class="sub-box' + (appState.waterLeak ? ' phone-box is-alarm' : '') + '">' +
+            '<div class="sub-head"><span>Tuya Water Leak Sensor</span><strong class="mono">' + (appState.waterLeak ? 'LEAK!' : 'DRY') + '</strong></div>' +
+            '<button type="button" class="phone-toggle' + (appState.waterLeak ? ' is-alarm' : '') + '" data-ctrl="leak">' +
+                (appState.waterLeak ? 'พบน้ำรั่ว! ตัดไฟแล้ว (กดรีเซ็ตแห้ง)' : 'พื้นแห้งปกติ (กดจำลองน้ำรั่ว)') +
+            '</button>' +
+          '</div>'
+        : '';
+
+    var gateHtml = controls.gateCtrl
+        ? '<div class="sub-box">' +
+            '<div class="sub-head"><span>ประตูรั้วไฟฟ้าหน้าบ้าน (CH2)</span><strong class="mono">' + (appState.gateOpen ? 'OPEN' : 'CLOSED') + '</strong></div>' +
+            '<button type="button" class="phone-toggle' + (appState.gateOpen ? ' is-on' : '') + '" data-ctrl="gate"' + (!appState.powerOn ? ' disabled' : '') + '>' +
+                (appState.gateOpen ? 'กำลังสั่งเปิดประตูรั้ว (กดเพื่อปิด)' : 'ประตูปิดอยู่ (กดสั่งเปิดประตูรั้ว)') +
+            '</button>' +
+          '</div>'
+        : '';
+
+    var auxSensorsHtml = timerHtml + tempHtml + ldrHtml + pirHtml + doorHtml + gasHtml + alertAppHtml + soilHtml + wallSwHtml + curtainHtml + meterHtml + leakHtml + gateHtml;
     var sideWidgetHtml = appHtml || tx3Html;
     var consoleHtml = sideWidgetHtml
         ? '<div class="ctrl-console has-phone">' +
@@ -2669,6 +3245,9 @@ function onClick(ev) {
                 if (ti.txCh1 != null) appState.txCh1 = Boolean(ti.txCh1);
                 if (ti.txCh2 != null) appState.txCh2 = Boolean(ti.txCh2);
                 if (ti.txCh3 != null) appState.txCh3 = Boolean(ti.txCh3);
+                if (ti.curtainState != null) appState.curtainState = ti.curtainState;
+                if (ti.waterLeak != null) appState.waterLeak = Boolean(ti.waterLeak);
+                if (ti.gateOpen != null) appState.gateOpen = Boolean(ti.gateOpen);
                 appState.coils = {};
                 appState.gradeResult = null;
                 appState.troubleshoot = { scenarioId: sc.id, savedWires: saved, selectedChoice: null, checked: false, isCorrect: false };
@@ -2735,6 +3314,13 @@ function onClick(ev) {
         return;
     }
 
+    var curBtn = target.closest('[data-curtain]');
+    if (curBtn) {
+        appState.curtainState = curBtn.getAttribute('data-curtain');
+        renderApp();
+        return;
+    }
+
     var ctrlBtn = target.closest('[data-ctrl]');
     if (ctrlBtn) {
         var c = ctrlBtn.getAttribute('data-ctrl');
@@ -2745,6 +3331,9 @@ function onClick(ev) {
         if (c === 'tx1') appState.txCh1 = !appState.txCh1;
         if (c === 'tx2') appState.txCh2 = !appState.txCh2;
         if (c === 'tx3') appState.txCh3 = !appState.txCh3;
+        if (c === 'wall') appState.wallSwitchOn = !appState.wallSwitchOn;
+        if (c === 'leak') appState.waterLeak = !appState.waterLeak;
+        if (c === 'gate') appState.gateOpen = !appState.gateOpen;
         renderApp();
         return;
     }

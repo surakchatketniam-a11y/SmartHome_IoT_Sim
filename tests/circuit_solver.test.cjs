@@ -16,8 +16,8 @@ function loadSim() {
 const sim = loadSim();
 const plain = (x) => JSON.parse(JSON.stringify(x));
 
-test('ทุกบทเรียน (01-09): สายเฉลยผ่านเกณฑ์ตรวจวงจร 100% และมีคู่มือความรู้พื้นฐานครบ', () => {
-    assert.equal(plain(sim.LESSONS).length, 9);
+test('ทุกบทเรียน (01-14): สายเฉลยผ่านเกณฑ์ตรวจวงจร 100% และมีคู่มือความรู้พื้นฐานครบ', () => {
+    assert.equal(plain(sim.LESSONS).length, 14);
     for (const lesson of plain(sim.LESSONS)) {
         const res = plain(sim.gradeWiring(lesson, lesson.solutionWires));
         assert.equal(res.allPassed, true, lesson.id + ': ' + JSON.stringify(res.checks));
@@ -258,4 +258,44 @@ test('TX Gen2 3-Gang (บทที่ 09): ต้องต่อสาย N แ�
     assert.match(html, /SONOFF • TX Gen2/);
     assert.match(html, /MATTER • ONLINE/);
     assert.match(html, /tx-btn is-powered is-on/);
+});
+
+test('Whole-Home SONOFF/Tuya Catalog (บทที่ 10-14): MINIR4, Curtain, POWR320D, Leak Cut, Garage Gate', () => {
+    // 10: MINIR4 + Wall Switch (Dry Contact)
+    const l10 = plain(sim.getLessonById('sonoff_minir4_bed'));
+    const m10Off = plain(sim.solveCircuit(l10, l10.solutionWires, { powerOn: true, appSwitchOn: false, wallSwitchOn: false }, {}));
+    const m10Wall = plain(sim.solveCircuit(l10, l10.solutionWires, { powerOn: true, appSwitchOn: false, wallSwitchOn: true }, m10Off.coils));
+    assert.equal(m10Off.loadsOn.bed1Lamp, false);
+    assert.equal(m10Wall.loadsOn.bed1Lamp, true);
+
+    // 11: Tuya Curtain Switch
+    const l11 = plain(sim.getLessonById('tuya_curtain_bed2'));
+    const cOpen = plain(sim.solveCircuit(l11, l11.solutionWires, { powerOn: true, curtainState: 'OPEN' }, {}));
+    const cClose = plain(sim.solveCircuit(l11, l11.solutionWires, { powerOn: true, curtainState: 'CLOSE' }, {}));
+    assert.equal(cOpen.loadsOn.curtainOpen, true);
+    assert.equal(cOpen.loadsOn.curtainClose, false);
+    assert.equal(cClose.loadsOn.curtainClose, true);
+
+    // 12: SONOFF POWR320D (20A Power Meter)
+    const l12 = plain(sim.getLessonById('sonoff_pow_bath'));
+    const pOn = plain(sim.solveCircuit(l12, l12.solutionWires, { powerOn: true, appSwitchOn: true }, {}));
+    assert.equal(pOn.loadsOn.bathHeater, true);
+    sim.switchLesson('sonoff_pow_bath');
+    sim.appState.wiresByLesson.sonoff_pow_bath = l12.solutionWires;
+    sim.appState.powerOn = true;
+    sim.appState.appSwitchOn = true;
+    assert.match(sim.renderAppHtml(), /3,500 W/);
+
+    // 13: Tuya Water Leak Auto-Cut
+    const l13 = plain(sim.getLessonById('tuya_leak_laundry'));
+    const dry = plain(sim.solveCircuit(l13, l13.solutionWires, { powerOn: true, waterLeak: false }, {}));
+    const wet = plain(sim.solveCircuit(l13, l13.solutionWires, { powerOn: true, waterLeak: true }, dry.coils));
+    assert.equal(dry.loadsOn.laundryPower, true);
+    assert.equal(wet.loadsOn.laundryPower, false);
+
+    // 14: SONOFF Dual Garage Lamp & Gate
+    const l14 = plain(sim.getLessonById('sonoff_garage_gate'));
+    const gBoth = plain(sim.solveCircuit(l14, l14.solutionWires, { powerOn: true, appSwitchOn: true, gateOpen: true }, {}));
+    assert.equal(gBoth.loadsOn.garageLamp, true);
+    assert.equal(gBoth.loadsOn.garageGate, true);
 });
